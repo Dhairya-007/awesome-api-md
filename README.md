@@ -54,15 +54,18 @@ and a `402` for a refused refund — because the file said so.
 | **[Slack](apis/slack/API.md)** | RPC methods under one path, an `ok` envelope, tiered rate limits | Operations that are verbs and refuse to become nouns |
 | **[Shopify](apis/shopify/API.md)** | A version per quarter, requests that fall forward, cost-based limits | Platforms other people build businesses on |
 | **[Kubernetes](apis/kubernetes/API.md)** | `spec` you write, `status` the system writes, reconciled not replayed | Anything where "did it work?" honestly answers "not yet" |
+| **[Cloudflare](apis/cloudflare/API.md)** | `{success, errors, messages, result}` — with correct status codes, not instead of them | A uniform response shape, somewhere to put warnings |
+| **[Zalando](apis/zalando/API.md)** | Numbered MUST/SHOULD rules, `snake_case`, no URL versioning | Many teams whose APIs must look like one product |
 | **[RFC 9457](apis/rfc9457/API.md)** | The IETF standard error body: `application/problem+json` | Errors, in any of the above — it is a standard, not a house style |
+| **[JSON:API](apis/jsonapi/API.md)** | `application/vnd.api+json`: relationships, `included`, sparse fieldsets | Data that is a graph the client has to traverse |
 
 Every file has the same four parts: **rules** an agent can follow, the five
 **recognisable markers** of the style, a **do not copy** section, and
 **sources**.
 
-Seven are house styles, and each invents its own error body. RFC 9457 is the
-standard that replaces that one part, so pair it with whichever style you
-pick.
+Eight are house styles or org guidelines; RFC 9457 and JSON:API are
+specifications. RFC 9457 replaces just the error body of any of them, so pair
+it with whichever you pick.
 
 ---
 
@@ -125,6 +128,10 @@ Three things the documentation does not tell you, measured on 2026-12-25:
 
 - GitHub's error body is `{message, documentation_url, status}` — and `status`
   is a **string**, `"404"`. No GitHub doc prints the envelope.
+- Cloudflare nests the real cause under an undocumented `error_chain`, returns
+  several errors at once, and — unlike Slack's identical-looking envelope —
+  pairs it with a correct status code. The page that would have documented any
+  of this is a 404.
 - A `304 Not Modified` costs **nothing** on GitHub's authenticated bucket:
   four ETag replays, `x-ratelimit-used` pinned at 53. The rate-limit docs never
   say either way, and the answer is what makes ETag polling viable.

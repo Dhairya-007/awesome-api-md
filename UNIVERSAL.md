@@ -176,6 +176,26 @@ a keyset to a search index — without breaking a single client. **Opaque if you
 expect the implementation to change; transparent if the sort order is a
 permanent part of your contract.**
 
+### Should the response be wrapped in an envelope?
+
+| | Choice |
+|---|---|
+| **GitHub, Stripe, Google** | A bare body. The payload is the response. |
+| **Cloudflare** | `{success, errors, messages, result}` on everything — **with** correct status codes. |
+| **Slack** | `{ok, error, ...}` on everything — **instead of** correct status codes. |
+
+The first two rows are a real trade: an envelope costs every caller an unwrap
+on every call, and buys a stable place for warnings, paging metadata and
+anything you add later. A status code cannot express "it worked, and you should
+know something"; `messages` can.
+
+The third row is not a trade, it is a defect. Verified in
+[VERIFICATION.md](VERIFICATION.md): Cloudflare answers `403`, `400` and `404`
+with its envelope attached, while Slack answers `200` for `not_authed`. **If
+you want an envelope, take Cloudflare's version.** Carrying it instead of a
+status code breaks `raise_for_status()`, retry middleware, caches and every
+error-rate dashboard pointed at your service.
+
 ### Custom actions
 
 | | Choice |

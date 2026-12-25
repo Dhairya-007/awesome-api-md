@@ -172,6 +172,58 @@ the mistake.
 
 ---
 
+## Cloudflare: does the envelope replace the status code?
+
+**Question.** Cloudflare wraps every response in
+`{ success, errors, messages, result }` — the same shape as Slack's `ok`
+envelope. Slack returns `200` for every failure and puts the outcome in the
+body, which breaks `raise_for_status()`, retry middleware and error-rate
+dashboards. So: same mistake, or not?
+
+Cloudflare's docs do not answer it. The page that would —
+`/fundamentals/api/reference/errors/` — returns 404, as does the pagination
+page beside it.
+
+**Method.** [`scripts/verify/cloudflare-envelope-and-status.sh`](scripts/verify/cloudflare-envelope-and-status.sh).
+Four failing calls, no credentials needed, since an unauthenticated call is
+itself an error case.
+
+**Result, 2026-12-25:**
+
+```
+no credentials                         HTTP 403
+  {"success":false,"errors":[{"code":9106,"message":"Missing X-Auth-Email header"},
+                             {"code":9107,"message":"Missing X-Auth-Key header"}],
+   "messages":[],"result":null}
+
+malformed token                        HTTP 400
+  {"success":false,"errors":[{"code":6003,"message":"Invalid request headers",
+     "error_chain":[{"code":6111,"message":"Invalid format for Authorization header"}]}],
+   "messages":[],"result":null}
+
+unknown route                          HTTP 404
+  {"success":false,"errors":[{"code":10404,"message":"No route for that URI"}],
+   "messages":[],"result":null}
+```
+
+**Not the same mistake.** `403`, `400`, `404` — real status codes, with the
+envelope alongside them. An envelope and HTTP semantics are not alternatives,
+and Cloudflare is the proof: it gets a uniform response shape *and* keeps every
+piece of generic HTTP infrastructure working.
+
+Three things here are in no Cloudflare document:
+
+1. **The shape of an `errors[]` entry** — a numeric `code` and a `message`.
+2. **`error_chain`**, nesting the specific cause under a general code. The
+   `6003` "Invalid request headers" carries `6111` "Invalid format for
+   Authorization header" inside it. The outer code is what a client branches
+   on; the chain is what a human needs.
+3. **Several errors at once.** Calling with no credentials returns both `9106`
+   and `9107`, so a caller fixes both in one round trip rather than discovering
+   them one at a time.
+
+---
+
 ## How to add to this log
 
 Measure something the docs leave open, commit the script next to the others,
