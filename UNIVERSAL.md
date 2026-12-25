@@ -167,7 +167,9 @@ a state transition on a field you already have.
 
 ## Part 3: the checklist
 
-Before you publish v1:
+Before you publish v1. Most of it is mechanical, so
+[`scripts/review-openapi.py`](scripts/review-openapi.py) checks the mechanical
+part against an OpenAPI description and prints the rest as manual checks:
 
 - [ ] IDs are opaque, type-prefixed strings.
 - [ ] One casing convention, used in requests and responses alike.
