@@ -137,6 +137,41 @@ Three details worth copying, none of them documented:
 
 ---
 
+## Slack: what status does an application error return?
+
+**Question.** Slack's Web API documents the `ok` field and the `error` code and
+never states the accompanying HTTP status. The whole shape of the "do not copy"
+advice in [apis/slack/API.md](apis/slack/API.md) depends on the answer.
+
+**Method.** [`scripts/verify/slack-error-status.sh`](scripts/verify/slack-error-status.sh).
+Call four methods unauthenticated — an unauthenticated call is itself the error
+case, so no credentials are needed — then repeat with a well-formed but invalid
+bearer token.
+
+**Result, 2026-12-25:**
+
+```
+METHOD                     HTTP   BODY
+auth.test                  200    {"ok":false,"error":"not_authed"}
+conversations.list         200    {"ok":false,"error":"not_authed"}
+chat.postMessage           200    {"ok":false,"error":"not_authed"}
+users.list                 200    {"ok":false,"error":"not_authed"}
+
+Authorization: Bearer xoxb-not-a-real-token
+auth.test                  200    {"ok":false,"error":"invalid_auth"}
+```
+
+**`200 OK` for an unauthenticated request, and for an invalid token.** Failure
+is reported in the body only. Every `raise_for_status()` is useless against it,
+retry middleware cannot see a `429` carried inside a `200`, and an error-rate
+dashboard stays flat through an outage.
+
+The `ok` envelope itself is worth copying — it can express "succeeded, with a
+warning," which a status code cannot. Carrying it *instead of* a real status is
+the mistake.
+
+---
+
 ## How to add to this log
 
 Measure something the docs leave open, commit the script next to the others,

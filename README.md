@@ -51,10 +51,49 @@ and a `402` for a refused refund — because the file said so.
 | **[GitHub](apis/github/API.md)** | Nested nouns, date-header versioning, `Link` pagination, loud rate limits | Read-heavy public APIs with integrators you don't control |
 | **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
 | **[Twilio](apis/twilio/API.md)** | Prefixed SIDs, numeric error dictionary, webhook-completed work | Asynchronous real-world work: messages, calls, jobs |
+| **[Slack](apis/slack/API.md)** | RPC methods under one path, an `ok` envelope, tiered rate limits | Operations that are verbs and refuse to become nouns |
 
 Every file has the same four parts: **rules** an agent can follow, the five
 **recognisable markers** of the style, a **do not copy** section, and
 **sources**.
+
+---
+
+## Check your own API against it
+
+The rules are also a linter. Point it at an OpenAPI description and it reports
+what it finds, citing the rule each finding came from:
+
+```bash
+python3 scripts/review-openapi.py openapi.yaml
+```
+
+```
+  [error] pagination-offset -- 1 place
+      Offset pagination (`page`/`offset`) skips and duplicates rows whenever
+      the collection changes between pages. Use a cursor.
+      see UNIVERSAL.md#pagination
+        GET /getUsers -- parameter `page`
+
+  [warning] integer-id -- 8 places
+      An integer identifier tells the world how many you have and lets anyone
+      walk your data by counting. Use an opaque, type-prefixed string.
+      see UNIVERSAL.md#identifiers
+        Order.id -- type `integer`
+        Order.petId -- type `integer`
+        ... and 6 more (--max-per-rule 0 to see them)
+```
+
+Twelve rules, grouped so one mistake in forty places reads as one mistake.
+Exits non-zero on errors, so it gates a pull request; `--json` for tooling,
+`--strict` to fail on warnings too, `--rules` to list everything it checks.
+
+It reads structure, not intent, so it also prints the checks it *cannot* make
+from a description — whether your cursors are really opaque, whether your
+writes are really idempotent — rather than pretending a clean run means a good
+API.
+
+No dependencies for JSON specs; PyYAML only if you feed it YAML.
 
 ---
 
@@ -115,8 +154,9 @@ A new `API.md` is welcome if it follows the format and **cites its sources**.
 An unsourced rule will not be merged — the sourcing is the product. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Most wanted: Shopify, Cloudflare, Slack, Atlassian, Zalando's RESTful
-guidelines, and a gRPC-first file. Corrections to anything already here are
+Most wanted: Shopify, Cloudflare, Atlassian, Zalando's RESTful guidelines, and
+a gRPC-first file. New rules for the reviewer are welcome too, with a fixture
+that proves they fire. Corrections to anything already here are
 worth more than a new file, especially if you bring a script.
 
 ## License

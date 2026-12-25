@@ -47,6 +47,28 @@ run without credentials where possible. If a token is needed, read it from an
 environment variable and say which scopes it needs — never commit one, and never
 require more scope than reading public data.
 
+## Adding a reviewer rule
+
+[`scripts/review-openapi.py`](scripts/review-openapi.py) turns the prose into
+checks. A new rule needs three things:
+
+1. An entry in `RULES` with a level, the reason in one or two sentences, and a
+   link to the section of a file that argues for it. A rule with no reference
+   is an opinion.
+2. A case added to `scripts/fixtures/bad.json` that makes it fire, and nothing
+   in `scripts/fixtures/good.json` that makes it fire by accident.
+3. Its name added to the expected set in
+   `.github/workflows/review-openapi.yml`, so CI fails if the rule silently
+   stops working.
+
+If a rule cannot be checked from a description — anything about intent, or
+runtime behaviour — add it to `MANUAL` instead, so the tool reports it as
+something to review by hand rather than quietly ignoring it.
+
+Levels: `error` for something that will bite a client, `warning` for a decision
+that is usually wrong, `info` for a convention worth knowing about. Only
+`error` fails a run by default.
+
 ## Corrections
 
 Worth more than new files. If something here is wrong, say what it should be and
