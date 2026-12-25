@@ -102,6 +102,32 @@ RULES = {
         "transition on a field you already have.",
         "UNIVERSAL.md#part-2-where-they-disagree",
     ),
+    "success-flag": (
+        "error",
+        "A boolean success flag in a 2xx body means failure is reported in the "
+        "body. raise_for_status() cannot see it, retry middleware cannot see a "
+        "429 inside a 200, and your error-rate graph stays flat through an "
+        "outage. Keep the flag if you like, but use real status codes too.",
+        "apis/slack/API.md#http-200-for-failures",
+    ),
+    "error-shapes-differ": (
+        "warning",
+        "Error responses use several different schemas. A client then needs one "
+        "parser per endpoint. Define one error schema and reference it.",
+        "UNIVERSAL.md#errors",
+    ),
+    "path-casing": (
+        "warning",
+        "Path segments mix casing conventions. Pick one for paths and keep it.",
+        "UNIVERSAL.md#naming-and-types",
+    ),
+    "problem-media-type": (
+        "info",
+        "Error responses are typed `application/json`. RFC 9457 defines "
+        "`application/problem+json` for exactly this, and a gateway or client "
+        "library can recognise it without reading your docs.",
+        "apis/rfc9457/API.md#the-media-type",
+    ),
 }
 
 MANUAL = [
@@ -131,6 +157,8 @@ TOTAL_FIELDS = {"total", "total_count", "totalCount", "count", "total_size",
 CODE_FIELDS = {"code", "error_code", "errorCode", "type", "reason", "error",
                "status", "error_type", "errorType", "slug", "id"}
 TIME_HINT = re.compile(r"(^|_)(at|time|timestamp|date|created|updated|expires|ts)($|_)", re.I)
+SUCCESS_FLAGS = {"success", "ok", "succeeded", "is_success", "isSuccess",
+                 "error", "failed"}
 VERB_SEGMENTS = {"get", "create", "update", "delete", "list", "fetch", "set",
                  "add", "remove", "make", "do", "perform", "execute", "send",
                  "post", "put", "new", "search", "find", "retrieve"}
@@ -213,6 +241,10 @@ def check(spec: dict) -> list[Finding]:
     paths = spec.get("paths") or {}
     casing_tally: Counter = Counter()
     casing_examples: dict[str, str] = {}
+    path_casing: Counter = Counter()
+    path_examples: dict[str, str] = {}
+    error_shapes: set[str] = set()
+    json_errors: set[str] = set()
     saw_429 = False
 
     for path, item in paths.items():
@@ -223,6 +255,12 @@ def check(spec: dict) -> list[Finding]:
         for segment in path.strip("/").split("/"):
             if segment.startswith("{"):
                 continue
+            if not re.fullmatch(r"v\d+(\.\d+)*", segment):
+                for style, pattern in CASE_PATTERNS.items():
+                    if pattern.match(segment):
+                        path_casing[style] += 1
+                        path_examples.setdefault(style, segment)
+                        break
             # Split on delimiters and on camelCase humps, so `getUsers`,
             # `get-users` and `get_users` are all caught.
             head = re.split(r"[-_.:]|(?<=[a-z])(?=[A-Z])", segment)[0].lower()
@@ -283,6 +321,18 @@ def check(spec: dict) -> list[Finding]:
                                                 f"response {code} has a body"))
 
             for code, response in responses.items():
+                if not str(code).startswith("2"):
+                    continue
+                ok = resolve(spec, response or {})
+                for media in (ok.get("content") or {}).values():
+                    schema = resolve(spec, (media or {}).get("schema") or {})
+                    for name, sub in walk_properties(spec, schema):
+                        if name in SUCCESS_FLAGS and (sub or {}).get("type") == "boolean":
+                            findings.append(Finding("success-flag", where,
+                                                    f"response {code} carries `{name}`"))
+                            break
+
+            for code, response in responses.items():
                 if not (str(code).startswith(("4", "5")) or code == "default"):
                     continue
                 response = resolve(spec, response or {})
@@ -291,8 +341,15 @@ def check(spec: dict) -> list[Finding]:
                     findings.append(Finding("error-schema-missing", where,
                                             f"response {code}"))
                     continue
-                for media in content.values():
-                    schema = resolve(spec, (media or {}).get("schema") or {})
+                for media_type, media in content.items():
+                    schema_node = (media or {}).get("schema") or {}
+                    # Count the shape by $ref where there is one, so a shared
+                    # error schema is recognised as shared.
+                    error_shapes.add(schema_node.get("$ref")
+                                     or json.dumps(schema_node, sort_keys=True)[:400])
+                    if media_type == "application/json":
+                        json_errors.add(where)
+                    schema = resolve(spec, schema_node)
                     fields = {n for n, _ in walk_properties(spec, schema)}
                     if fields and not fields & CODE_FIELDS:
                         findings.append(Finding("error-no-code", where,
@@ -331,6 +388,21 @@ def check(spec: dict) -> list[Finding]:
                 "mixed-casing", "components.schemas",
                 " and ".join(f"{n}x {style} (e.g. `{casing_examples[style]}`)"
                              for style, n in ranked[:3])))
+
+    ranked_paths = [(style, n) for style, n in path_casing.most_common() if n]
+    if len(ranked_paths) > 1 and ranked_paths[1][1] >= 2:
+        findings.append(Finding(
+            "path-casing", "paths",
+            " and ".join(f"{n}x {style} (e.g. `{path_examples[style]}`)"
+                         for style, n in ranked_paths[:3])))
+
+    if len(error_shapes) > 2:
+        findings.append(Finding("error-shapes-differ", "error responses",
+                                f"{len(error_shapes)} distinct schemas"))
+
+    if json_errors and not any(f.rule == "problem-media-type" for f in findings):
+        findings.append(Finding("problem-media-type", "error responses",
+                                f"{len(json_errors)} operations"))
 
     if paths and not saw_429:
         findings.append(Finding("no-429", "whole document"))
