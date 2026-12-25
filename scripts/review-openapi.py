@@ -448,11 +448,52 @@ def check(spec: dict) -> list[Finding]:
     return findings
 
 
+ICONS = {"error": "\U0001F6D1", "warning": "\u26A0\uFE0F", "info": "\u2139\uFE0F"}
+
+
+def render_markdown(spec: str, findings: list[Finding], counts: Counter) -> str:
+    """A CI step summary: a table, then the manual checks a spec cannot answer."""
+    out = [f"### `{spec}`", ""]
+    if not findings:
+        out += ["Nothing to report against the automated rules. \u2705", ""]
+    else:
+        out += ["| | Rule | Places | What it means |", "|---|---|---:|---|"]
+        by_rule: dict[str, list[Finding]] = {}
+        for finding in findings:
+            by_rule.setdefault(finding.rule, []).append(finding)
+        order = {"error": 0, "warning": 1, "info": 2}
+        for rule in sorted(by_rule, key=lambda r: (order[RULES[r][0]], r)):
+            level, why, ref = RULES[rule]
+            section = ref.split("#")[-1]
+            link = f"[{rule}](https://github.com/Dhairya-007/awesome-api-md/blob/main/{ref.split('#')[0]}#{section})"
+            out.append(f"| {ICONS[level]} | {link} | {len(by_rule[rule])} | {why} |")
+        out.append("")
+        out.append("<details><summary>Where</summary>")
+        out.append("")
+        for rule in sorted(by_rule, key=lambda r: (order[RULES[r][0]], r)):
+            out.append(f"**{rule}**")
+            out += [f"- `{f.where}`" + (f" — {f.detail}" if f.detail else "")
+                    for f in by_rule[rule]]
+            out.append("")
+        out.append("</details>")
+        out.append("")
+        out.append("  ".join(f"{ICONS[lvl]} **{n}** {lvl}" for lvl, n in counts.most_common()))
+        out.append("")
+
+    out += ["<details><summary>Checks a description cannot answer — review these by hand</summary>",
+            ""]
+    out += [f"- {item}" for item in MANUAL]
+    out += ["", "</details>"]
+    return "\n".join(out)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Check an OpenAPI description against the conventions in UNIVERSAL.md.")
     parser.add_argument("spec", nargs="?", help="path to an OpenAPI JSON or YAML file")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--markdown", action="store_true",
+                        help="markdown output, for a CI step summary or a PR comment")
     parser.add_argument("--rules", action="store_true", help="list the rules and exit")
     parser.add_argument("--strict", action="store_true",
                         help="exit non-zero on warnings as well as errors")
@@ -480,6 +521,8 @@ def main() -> int:
                           "summary": dict(counts),
                           "findings": [f.as_dict() for f in findings],
                           "manual_checks": MANUAL}, indent=2))
+    elif args.markdown:
+        print(render_markdown(args.spec, findings, counts))
     else:
         order = {"error": 0, "warning": 1, "info": 2}
         print(f"\n{args.spec}\n")
