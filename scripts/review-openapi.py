@@ -121,6 +121,27 @@ RULES = {
         "Path segments mix casing conventions. Pick one for paths and keep it.",
         "UNIVERSAL.md#naming-and-types",
     ),
+    "float-money": (
+        "error",
+        "A money field typed as a JSON number. JSON numbers are IEEE doubles, "
+        "so 0.1 + 0.2 is not 0.3 and cents go missing. Use a string with a "
+        "documented decimal format, or an integer of minor units.",
+        "apis/shopify/API.md#shape",
+    ),
+    "map-of-objects": (
+        "warning",
+        "A map whose values are objects. A map key cannot be renamed, "
+        "validated or deprecated. Use a list whose entries carry a `name` "
+        "field instead.",
+        "apis/kubernetes/API.md#naming",
+    ),
+    "phase-enum": (
+        "warning",
+        "A single `phase`-style enum. An object is rarely in exactly one "
+        "state. Report a list of conditions keyed by type, each with its own "
+        "True/False/Unknown status.",
+        "apis/kubernetes/API.md#conditions-not-phases",
+    ),
     "problem-media-type": (
         "info",
         "Error responses are typed `application/json`. RFC 9457 defines "
@@ -159,6 +180,11 @@ CODE_FIELDS = {"code", "error_code", "errorCode", "type", "reason", "error",
 TIME_HINT = re.compile(r"(^|_)(at|time|timestamp|date|created|updated|expires|ts)($|_)", re.I)
 SUCCESS_FLAGS = {"success", "ok", "succeeded", "is_success", "isSuccess",
                  "error", "failed"}
+MONEY_HINT = re.compile(
+    r"(^|_)(price|amount|cost|total|subtotal|balance|fee|salary|revenue|"
+    r"discount|tax|refund)($|_)|"
+    r"(price|amount|cost|total|balance|fee)([A-Z]|$)", re.I)
+PHASE_FIELDS = {"phase", "state", "lifecycle_state", "lifecycleState"}
 VERB_SEGMENTS = {"get", "create", "update", "delete", "list", "fetch", "set",
                  "add", "remove", "make", "do", "perform", "execute", "send",
                  "post", "put", "new", "search", "find", "retrieve"}
@@ -376,6 +402,18 @@ def check(spec: dict) -> list[Finding]:
                 if sub.get("type") == "integer":
                     findings.append(Finding("integer-id", f"{schema_name}.{name}",
                                             "type `integer`"))
+            if MONEY_HINT.search(name) and sub.get("type") == "number":
+                findings.append(Finding("float-money", f"{schema_name}.{name}",
+                                        f"type `number`, format `{sub.get('format', 'none')}`"))
+            if name in PHASE_FIELDS and sub.get("enum"):
+                findings.append(Finding("phase-enum", f"{schema_name}.{name}",
+                                        f"{len(sub['enum'])} values"))
+            extra = sub.get("additionalProperties")
+            if isinstance(extra, dict):
+                resolved_extra = resolve(spec, extra)
+                if resolved_extra.get("type") == "object" or resolved_extra.get("properties"):
+                    findings.append(Finding("map-of-objects", f"{schema_name}.{name}",
+                                            "additionalProperties is an object"))
 
     # snake_case and kebab-case overlap on single words, so only flag a genuine
     # split: two styles each holding a real share of the names.

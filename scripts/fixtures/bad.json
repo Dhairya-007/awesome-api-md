@@ -250,6 +250,33 @@
           "signup_date": {
             "type": "string",
             "format": "rfc2822"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_amount": {
+            "type": "number"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "suspended",
+              "deleted"
+            ]
+          },
+          "tags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
