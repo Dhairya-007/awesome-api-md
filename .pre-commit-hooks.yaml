@@ -1,0 +1,9 @@
+- id: review-openapi
+  name: Review OpenAPI against API conventions
+  description: >-
+    Check an OpenAPI description against the conventions in awesome-api-md.
+    Each finding cites the rule it came from.
+  entry: scripts/review-openapi.py
+  language: python
+  files: '(openapi|swagger).*\.(ya?ml|json)$'
+  pass_filenames: true
