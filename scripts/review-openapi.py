@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""Check an OpenAPI description against the conventions in UNIVERSAL.md.
+
+    python3 scripts/review-openapi.py openapi.yaml
+    python3 scripts/review-openapi.py openapi.json --json
+
+Every finding cites the rule it came from, so the output is reviewable rather
+than a score. Exits 1 if anything at `error` level is found, 0 otherwise, so it
+can gate a pull request.
+
+Needs no dependencies for JSON. YAML needs PyYAML; without it, convert first
+with any tool that emits JSON.
+
+This is deliberately a linter and not a judge. It reads structure, not intent,
+so it reports what looks wrong and leaves the decision to you. Rules that
+cannot be checked from a description alone -- whether your cursors are opaque,
+whether writes are really idempotent -- are listed by `--rules` as manual
+checks.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+
+RULES = {
+    "pagination-offset": (
+        "error",
+        "Offset pagination (`page`/`offset`) skips and duplicates rows whenever "
+        "the collection changes between pages. Use a cursor.",
+        "UNIVERSAL.md#pagination",
+    ),
+    "pagination-missing": (
+        "warning",
+        "A collection endpoint with no pagination parameters. Adding pagination "
+        "later is a breaking change, and you will need it later.",
+        "UNIVERSAL.md#pagination",
+    ),
+    "pagination-no-limit": (
+        "warning",
+        "Pagination with no page-size parameter lets a caller ask for everything.",
+        "UNIVERSAL.md#pagination",
+    ),
+    "total-count": (
+        "warning",
+        "A total count is an expensive query almost no caller needs, and once it "
+        "is in your response shape you can never remove it.",
+        "UNIVERSAL.md#pagination",
+    ),
+    "error-schema-missing": (
+        "error",
+        "An error response with no schema. Clients cannot branch on a shape that "
+        "is not described.",
+        "UNIVERSAL.md#errors",
+    ),
+    "error-no-code": (
+        "error",
+        "An error schema with no stable machine-readable code field. A client "
+        "forced to match on `message` is a client you have broken.",
+        "UNIVERSAL.md#errors",
+    ),
+    "mixed-casing": (
+        "error",
+        "Property names mix casing conventions. Pick one and use it in requests "
+        "and responses alike.",
+        "apis/twilio/API.md#do-not-copy",
+    ),
+    "timestamp-format": (
+        "warning",
+        "A time field that is not ISO 8601. Unix seconds and RFC 2822 are both "
+        "compatibility scars, not designs.",
+        "UNIVERSAL.md#naming-and-types",
+    ),
+    "integer-id": (
+        "warning",
+        "An integer identifier tells the world how many you have and lets anyone "
+        "walk your data by counting. Use an opaque, type-prefixed string.",
+        "UNIVERSAL.md#identifiers",
+    ),
+    "put-for-partial": (
+        "warning",
+        "`PUT` used where a partial update is meant. Use `PATCH`.",
+        "UNIVERSAL.md#writes",
+    ),
+    "no-429": (
+        "warning",
+        "No 429 documented on any operation. A client that only learns its "
+        "budget by exceeding it cannot be well behaved.",
+        "UNIVERSAL.md#operational-honesty",
+    ),
+    "delete-returns-body": (
+        "info",
+        "`DELETE` documented with a response body. 204 No Content is the "
+        "convention all four reference APIs follow.",
+        "UNIVERSAL.md#writes",
+    ),
+    "verb-in-path": (
+        "warning",
+        "A verb in the path. Model the action as a resource or a state "
+        "transition on a field you already have.",
+        "UNIVERSAL.md#part-2-where-they-disagree",
+    ),
+}
+
+MANUAL = [
+    "Are cursors opaque, or do they leak an offset? (UNIVERSAL.md)",
+    "Are writes safe to retry -- idempotency key, or idempotent by construction?",
+    "Does an unversioned request get the OLDEST supported version, not the newest?",
+    "Do rate-limit headers appear on SUCCESSFUL responses, not only on 429s?",
+    "Have you decided 403-vs-404 for forbidden resources, and written down why?",
+    "Does a 304 avoid costing the caller rate limit?",
+    "Does anything return partial success? It should not.",
+]
+
+CASE_PATTERNS = {
+    "snake_case": re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$"),
+    "camelCase": re.compile(r"^[a-z][a-z0-9]*([A-Z][a-z0-9]*)*$"),
+    "PascalCase": re.compile(r"^[A-Z][a-z0-9]*([A-Z][a-z0-9]*)*$"),
+    "kebab-case": re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$"),
+}
+
+OFFSET_PARAMS = {"page", "offset", "page_number", "pageNumber", "skip", "start"}
+CURSOR_PARAMS = {"cursor", "page_token", "pageToken", "starting_after",
+                 "ending_before", "after", "before", "next_cursor", "since"}
+LIMIT_PARAMS = {"limit", "per_page", "perPage", "page_size", "pageSize",
+                "count", "max_results", "maxResults", "PageSize"}
+TOTAL_FIELDS = {"total", "total_count", "totalCount", "count", "total_size",
+                "totalSize", "total_results", "totalResults", "num_results"}
+CODE_FIELDS = {"code", "error_code", "errorCode", "type", "reason", "error",
+               "status", "error_type", "errorType", "slug", "id"}
+TIME_HINT = re.compile(r"(^|_)(at|time|timestamp|date|created|updated|expires|ts)($|_)", re.I)
+VERB_SEGMENTS = {"get", "create", "update", "delete", "list", "fetch", "set",
+                 "add", "remove", "make", "do", "perform", "execute", "send",
+                 "post", "put", "new", "search", "find", "retrieve"}
+
+
+class Finding:
+    __slots__ = ("rule", "where", "detail")
+
+    def __init__(self, rule: str, where: str, detail: str = "") -> None:
+        self.rule, self.where, self.detail = rule, where, detail
+
+    @property
+    def level(self) -> str:
+        return RULES[self.rule][0]
+
+    def as_dict(self) -> dict:
+        level, why, ref = RULES[self.rule]
+        return {"rule": self.rule, "level": level, "where": self.where,
+                "detail": self.detail, "why": why, "reference": ref}
+
+
+def load(path: str) -> dict:
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    try:
+        import yaml
+    except ImportError:
+        sys.exit(f"{path} is not JSON, and PyYAML is not installed to read YAML.\n"
+                 "Install it (pip install pyyaml) or convert the file to JSON.")
+    loaded = yaml.safe_load(text)
+    if not isinstance(loaded, dict):
+        sys.exit(f"{path} did not parse as an OpenAPI document.")
+    return loaded
+
+
+def walk_properties(spec, schema, seen=None):
+    """Yield (name, subschema) for every property, following nesting and $ref.
+
+    `seen` is keyed on object identity, so a schema that refers to itself
+    terminates instead of recursing forever.
+    """
+    if seen is None:
+        seen = set()
+    schema = resolve(spec, schema)
+    if not schema or id(schema) in seen:
+        return
+    seen.add(id(schema))
+    for name, sub in (schema.get("properties") or {}).items():
+        resolved = resolve(spec, sub)
+        yield name, resolved
+        yield from walk_properties(spec, resolved, seen)
+    for key in ("items", "additionalProperties"):
+        yield from walk_properties(spec, schema.get(key), seen)
+    for key in ("allOf", "anyOf", "oneOf"):
+        for sub in schema.get(key) or []:
+            yield from walk_properties(spec, sub, seen)
+
+
+def resolve(spec: dict, node):
+    """Follow a local $ref one level. Remote refs are left alone."""
+    if isinstance(node, dict) and "$ref" in node:
+        ref = node["$ref"]
+        if not ref.startswith("#/"):
+            return {}
+        target = spec
+        for part in ref[2:].split("/"):
+            if not isinstance(target, dict) or part not in target:
+                return {}
+            target = target[part]
+        return target if isinstance(target, dict) else {}
+    return node if isinstance(node, dict) else {}
+
+
+def check(spec: dict) -> list[Finding]:
+    findings: list[Finding] = []
+    paths = spec.get("paths") or {}
+    casing_tally: Counter = Counter()
+    casing_examples: dict[str, str] = {}
+    saw_429 = False
+
+    for path, item in paths.items():
+        if not isinstance(item, dict):
+            continue
+        shared_params = item.get("parameters") or []
+
+        for segment in path.strip("/").split("/"):
+            if segment.startswith("{"):
+                continue
+            # Split on delimiters and on camelCase humps, so `getUsers`,
+            # `get-users` and `get_users` are all caught.
+            head = re.split(r"[-_.:]|(?<=[a-z])(?=[A-Z])", segment)[0].lower()
+            if head in VERB_SEGMENTS and segment.lower() not in ("search",):
+                findings.append(Finding("verb-in-path", path,
+                                        f"segment `{segment}`"))
+                break
+
+        for method, op in item.items():
+            if method.lower() not in {"get", "put", "post", "patch", "delete",
+                                      "head", "options"} or not isinstance(op, dict):
+                continue
+            where = f"{method.upper()} {path}"
+            params = [resolve(spec, p) for p in list(shared_params) + (op.get("parameters") or [])]
+            names = {p.get("name") for p in params if isinstance(p, dict)}
+            responses = op.get("responses") or {}
+            if "429" in responses:
+                saw_429 = True
+
+            if method.lower() == "get":
+                ok = resolve(spec, responses.get("200") or responses.get("default") or {})
+                returns_array = False
+                for media in (ok.get("content") or {}).values():
+                    schema = resolve(spec, (media or {}).get("schema") or {})
+                    if schema.get("type") == "array":
+                        returns_array = True
+                    for name, sub in walk_properties(spec, schema):
+                        if (sub or {}).get("type") == "array" and name not in ("errors", "details"):
+                            returns_array = True
+                        if name in TOTAL_FIELDS and (sub or {}).get("type") in ("integer", "number"):
+                            findings.append(Finding("total-count", where, f"field `{name}`"))
+                if returns_array:
+                    offset = names & OFFSET_PARAMS
+                    cursor = names & CURSOR_PARAMS
+                    if offset and not cursor:
+                        findings.append(Finding("pagination-offset", where,
+                                                "parameter " + ", ".join(f"`{n}`" for n in sorted(offset))))
+                    elif not offset and not cursor:
+                        findings.append(Finding("pagination-missing", where))
+                    if (offset or cursor) and not names & LIMIT_PARAMS:
+                        findings.append(Finding("pagination-no-limit", where))
+
+            if method.lower() == "put":
+                body = resolve(spec, op.get("requestBody") or {})
+                for media in (body.get("content") or {}).values():
+                    schema = resolve(spec, (media or {}).get("schema") or {})
+                    props = list(walk_properties(spec, schema))
+                    required = schema.get("required") or []
+                    if props and len(required) < len(props) / 2:
+                        findings.append(Finding("put-for-partial", where,
+                                                f"{len(required)} of {len(props)} properties required"))
+                    break
+
+            if method.lower() == "delete":
+                for code in ("200", "201"):
+                    if (resolve(spec, responses.get(code) or {}) or {}).get("content"):
+                        findings.append(Finding("delete-returns-body", where,
+                                                f"response {code} has a body"))
+
+            for code, response in responses.items():
+                if not (str(code).startswith(("4", "5")) or code == "default"):
+                    continue
+                response = resolve(spec, response or {})
+                content = response.get("content") or {}
+                if not content:
+                    findings.append(Finding("error-schema-missing", where,
+                                            f"response {code}"))
+                    continue
+                for media in content.values():
+                    schema = resolve(spec, (media or {}).get("schema") or {})
+                    fields = {n for n, _ in walk_properties(spec, schema)}
+                    if fields and not fields & CODE_FIELDS:
+                        findings.append(Finding("error-no-code", where,
+                                                f"response {code} has "
+                                                + ", ".join(f"`{f}`" for f in sorted(fields)[:4])))
+
+    for schema_name, schema in (((spec.get("components") or {}).get("schemas")) or {}).items():
+        for name, sub in walk_properties(spec, schema):
+            sub = sub or {}
+            for style, pattern in CASE_PATTERNS.items():
+                if pattern.match(name):
+                    casing_tally[style] += 1
+                    casing_examples.setdefault(style, name)
+                    break
+            if TIME_HINT.search(name):
+                fmt, typ = sub.get("format"), sub.get("type")
+                if typ in ("integer", "number"):
+                    findings.append(Finding("timestamp-format", f"{schema_name}.{name}",
+                                            f"type `{typ}` -- epoch seconds, not ISO 8601"))
+                elif typ == "string" and fmt not in ("date-time", "date", None):
+                    findings.append(Finding("timestamp-format", f"{schema_name}.{name}",
+                                            f"format `{fmt}`"))
+            if name == "id" or name.endswith("_id") or name.endswith("Id"):
+                if sub.get("type") == "integer":
+                    findings.append(Finding("integer-id", f"{schema_name}.{name}",
+                                            "type `integer`"))
+
+    # snake_case and kebab-case overlap on single words, so only flag a genuine
+    # split: two styles each holding a real share of the names.
+    ranked = [(style, n) for style, n in casing_tally.most_common() if n]
+    if len(ranked) > 1:
+        total = sum(n for _, n in ranked)
+        runner_up = ranked[1]
+        if runner_up[1] >= 2 and runner_up[1] / total >= 0.15:
+            findings.append(Finding(
+                "mixed-casing", "components.schemas",
+                " and ".join(f"{n}x {style} (e.g. `{casing_examples[style]}`)"
+                             for style, n in ranked[:3])))
+
+    if paths and not saw_429:
+        findings.append(Finding("no-429", "whole document"))
+
+    return findings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Check an OpenAPI description against the conventions in UNIVERSAL.md.")
+    parser.add_argument("spec", nargs="?", help="path to an OpenAPI JSON or YAML file")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--rules", action="store_true", help="list the rules and exit")
+    parser.add_argument("--strict", action="store_true",
+                        help="exit non-zero on warnings as well as errors")
+    parser.add_argument("--max-per-rule", type=int, default=5, metavar="N",
+                        help="show at most N places per rule in text output, "
+                             "then a count (default 5; 0 for no limit)")
+    args = parser.parse_args()
+
+    if args.rules:
+        for rule, (level, why, ref) in sorted(RULES.items(), key=lambda kv: kv[1][0]):
+            print(f"{level:8} {rule}\n         {why}\n         see {ref}\n")
+        print("Cannot be checked from a description -- review by hand:")
+        for item in MANUAL:
+            print(f"  - {item}")
+        return 0
+
+    if not args.spec:
+        parser.error("give a spec file, or --rules")
+
+    findings = check(load(args.spec))
+    counts = Counter(f.level for f in findings)
+
+    if args.json:
+        print(json.dumps({"spec": args.spec,
+                          "summary": dict(counts),
+                          "findings": [f.as_dict() for f in findings],
+                          "manual_checks": MANUAL}, indent=2))
+    else:
+        order = {"error": 0, "warning": 1, "info": 2}
+        print(f"\n{args.spec}\n")
+        if not findings:
+            print("  Nothing to report against the automated rules.\n")
+        # Grouped by rule, because one rule broken in forty places is one thing
+        # to fix, and listing it forty times buries the other thirty-nine rules.
+        by_rule: dict[str, list[Finding]] = {}
+        for finding in findings:
+            by_rule.setdefault(finding.rule, []).append(finding)
+        for rule in sorted(by_rule, key=lambda r: (order[RULES[r][0]], r)):
+            group = by_rule[rule]
+            level, why, ref = RULES[rule]
+            print(f"  [{level}] {rule} -- {len(group)} "
+                  f"{'place' if len(group) == 1 else 'places'}")
+            print(f"      {why}")
+            print(f"      see {ref}")
+            shown = group if args.max_per_rule <= 0 else group[:args.max_per_rule]
+            for finding in shown:
+                detail = f" -- {finding.detail}" if finding.detail else ""
+                print(f"        {finding.where}{detail}")
+            if len(group) > len(shown):
+                print(f"        ... and {len(group) - len(shown)} more "
+                      f"(--max-per-rule 0 to see them)")
+            print()
+        print("  " + ", ".join(f"{n} {level}" for level, n in counts.most_common())
+              if counts else "  clean")
+        print("\n  Still to check by hand:")
+        for item in MANUAL:
+            print(f"    - {item}")
+        print()
+
+    failing = counts["error"] + (counts["warning"] if args.strict else 0)
+    return 1 if failing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
