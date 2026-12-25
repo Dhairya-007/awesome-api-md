@@ -30,7 +30,9 @@ jobs:
 
       - name: Every rule in bad.json is actually caught
         run: |
-          python3 scripts/review-openapi.py scripts/fixtures/bad.json --json > findings.json
+          # The reviewer exits 1 on findings, which is the point of it, and the
+          # step runs under `bash -e`. The assertion below is the real check.
+          python3 scripts/review-openapi.py scripts/fixtures/bad.json --json > findings.json || true
           python3 - <<'PY'
           import json
           expected = {
