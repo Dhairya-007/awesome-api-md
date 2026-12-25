@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Lint the verification scripts
-        run: shellcheck scripts/verify/*.sh scripts/install.sh scripts/check-workflows.sh
+        run: shellcheck scripts/verify/*.sh scripts/*.sh
 
       - name: Validate action.yml and the workflows
         run: |

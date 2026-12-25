@@ -1,0 +1,197 @@
+<!doctype html>
+<!--
+  Source for .github/social-preview.png, the repository's social preview card.
+
+  Render it with:
+    ./scripts/build-social-preview.sh
+
+  GitHub wants 1280x640. It is displayed small in a LinkedIn or X card, so the
+  headline has to survive being 400px wide: one claim, one proof, nothing that
+  needs reading closely.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>awesome-api-md</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #11151f;
+    --line: #1e2638;
+    --ink: #e8ecf5;
+    --dim: #8b97b0;
+    --accent: #8b74ff;
+    --green: #4ec9a5;
+    --amber: #e3b341;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 1280px; height: 640px; }
+
+  body {
+    background: var(--bg);
+    font-family: var(--mono);
+    color: var(--ink);
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* A soft accent bloom, so the card is not a flat rectangle. */
+  body::before {
+    content: "";
+    position: absolute;
+    top: -240px; left: -180px;
+    width: 760px; height: 760px;
+    background: radial-gradient(circle, rgba(139,116,255,.20), transparent 62%);
+    pointer-events: none;
+  }
+
+  .left {
+    padding: 62px 0 58px 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-size: 19px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 76px;
+    line-height: 1.04;
+    letter-spacing: -.028em;
+    font-weight: 700;
+    margin-top: 20px;
+  }
+
+  h1 .fade { color: var(--dim); }
+
+  .sub {
+    font-size: 30px;
+    line-height: 1.38;
+    color: var(--ink);
+    margin-top: 26px;
+    max-width: 650px;
+    font-weight: 500;
+  }
+
+  .sub strong { color: var(--accent); font-weight: 700; }
+
+  .sub2 {
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--dim);
+    margin-top: 18px;
+    max-width: 620px;
+  }
+
+  .sub2 strong { color: var(--ink); font-weight: 600; }
+
+  .names {
+    font-size: 17.5px;
+    color: var(--dim);
+    letter-spacing: .01em;
+    line-height: 1.75;
+    max-width: 660px;
+  }
+
+  .names b { color: #b9c3d8; font-weight: 500; }
+
+  /* Right-hand panel: a finding, as the tool actually prints one. */
+  .right {
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    padding: 58px 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 17px;
+    position: relative;
+  }
+
+  .right::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(139,116,255,.055), transparent 55%);
+    pointer-events: none;
+  }
+
+  .cap {
+    font-size: 14.5px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+
+  .row { font-size: 19px; line-height: 1.5; }
+  .row b { color: var(--ink); font-weight: 600; }
+  .row .k { color: var(--amber); }
+  .row .g { color: var(--green); }
+  .row .d { color: var(--dim); }
+
+  .rule {
+    font-size: 17px;
+    color: var(--dim);
+    line-height: 1.6;
+    border-left: 2px solid var(--accent);
+    padding-left: 15px;
+    margin-top: 6px;
+  }
+
+  .rule b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div>
+      <div class="eyebrow">drop-in context for coding agents</div>
+      <h1>awesome-<span class="fade">api-md</span></h1>
+      <p class="sub">
+        <strong>20 API.md files</strong> that stop your coding agent
+        inventing REST conventions.
+      </p>
+      <p class="sub2">
+        Every rule cites its source. The ones no doc covers were
+        <strong>measured against the live API.</strong>
+      </p>
+    </div>
+
+    <div class="names">
+      <b>Stripe</b> · <b>GitHub</b> · <b>Google AIP</b> · <b>Kubernetes</b> ·
+      <b>gRPC</b> · <b>GraphQL</b> · <b>Slack</b> · <b>Shopify</b> ·
+      <b>Cloudflare</b> · <b>Twilio</b> · <b>Zalando</b> · <b>Discord</b> ·
+      <b>JSON:API</b> · <b>RFC&nbsp;9457</b> · <b>RFC&nbsp;9111</b> ·
+      <b>SSE</b> · <b>Azure</b> · <b>AWS&nbsp;SigV4</b> · <b>OpenAI</b> ·
+      <b>Webhooks</b>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="cap">measured, not documented</div>
+    <div class="row"><span class="d">$ curl</span> slack.com/api/<b>auth.test</b></div>
+    <div class="row"><span class="k">200</span> <span class="d">{"ok":false,</span></div>
+    <div class="row"><span class="d">&nbsp;&nbsp;&nbsp;&nbsp;"error":"not_authed"}</span></div>
+    <div class="rule">
+      <b>200 for an auth failure.</b>
+      <code>raise_for_status()</code> is blind, and your error-rate
+      graph stays flat through an outage.
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="d">$ curl</span> api.cloudflare.com<span class="d">/…</span>
+    </div>
+    <div class="row"><span class="g">403</span> <span class="d">&mdash; same envelope, done right</span></div>
+  </div>
+</body>
+</html>

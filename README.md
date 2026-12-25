@@ -4,6 +4,10 @@
 Stripe, GitHub, Kubernetes or gRPC — instead of generic CRUD.**
 
 <p align="center">
+  <img src=".github/social-preview.png" alt="awesome-api-md: 20 API.md files that stop your coding agent inventing REST conventions. Every rule cites its source; the ones no doc covers were measured against the live API." width="860">
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/last%20verified-2026--12--25-2ea44f?style=flat-square" alt="Last verified 2026-12-25">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC0-blue?style=flat-square" alt="License: CC0"></a>
   <a href="VERIFICATION.md"><img src="https://img.shields.io/badge/claims-sourced%20%2B%20measured-7b5cff?style=flat-square" alt="Claims sourced and measured"></a>
