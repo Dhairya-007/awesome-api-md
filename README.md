@@ -52,15 +52,17 @@ and a `402` for a refused refund — because the file said so.
 | **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
 | **[Twilio](apis/twilio/API.md)** | Prefixed SIDs, numeric error dictionary, webhook-completed work | Asynchronous real-world work: messages, calls, jobs |
 | **[Slack](apis/slack/API.md)** | RPC methods under one path, an `ok` envelope, tiered rate limits | Operations that are verbs and refuse to become nouns |
+| **[Shopify](apis/shopify/API.md)** | A version per quarter, requests that fall forward, cost-based limits | Platforms other people build businesses on |
+| **[Kubernetes](apis/kubernetes/API.md)** | `spec` you write, `status` the system writes, reconciled not replayed | Anything where "did it work?" honestly answers "not yet" |
 | **[RFC 9457](apis/rfc9457/API.md)** | The IETF standard error body: `application/problem+json` | Errors, in any of the above — it is a standard, not a house style |
 
 Every file has the same four parts: **rules** an agent can follow, the five
 **recognisable markers** of the style, a **do not copy** section, and
 **sources**.
 
-The first five are house styles, and each invents its own error body. RFC 9457
-is the standard that replaces that one part, so pair it with whichever style
-you pick.
+Seven are house styles, and each invents its own error body. RFC 9457 is the
+standard that replaces that one part, so pair it with whichever style you
+pick.
 
 ---
 
@@ -89,13 +91,15 @@ python3 scripts/review-openapi.py openapi.yaml
         ... and 6 more (--max-per-rule 0 to see them)
 ```
 
-Seventeen rules, grouped so one mistake in forty places reads as one mistake.
+Twenty rules, grouped so one mistake in forty places reads as one mistake.
 Exits non-zero on errors, so it gates a pull request; `--json` for tooling,
 `--strict` to fail on warnings too, `--rules` to list everything it checks.
 
-Among them, `success-flag` catches the Slack antipattern in your own spec: a
+Among them, `success-flag` catches the Slack antipattern in your own spec — a
 boolean `success` or `ok` in a 2xx body means failures are reported in the body
-and `raise_for_status()` cannot see them.
+where `raise_for_status()` cannot see them — and `float-money` catches a
+genuine bug class: a `price` typed as a JSON number is an IEEE double, so
+`0.1 + 0.2` is not `0.3` and cents go missing.
 
 It reads structure, not intent, so it also prints the checks it *cannot* make
 from a description — whether your cursors are really opaque, whether your
@@ -163,8 +167,8 @@ A new `API.md` is welcome if it follows the format and **cites its sources**.
 An unsourced rule will not be merged — the sourcing is the product. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Most wanted: Shopify, Cloudflare, Atlassian, Zalando's RESTful guidelines, and
-a gRPC-first file. New rules for the reviewer are welcome too, with a fixture
+Most wanted: Cloudflare, Atlassian, Zalando's RESTful guidelines, AWS request
+signing, and a gRPC-first file. New rules for the reviewer are welcome too, with a fixture
 that proves they fire. Corrections to anything already here are
 worth more than a new file, especially if you bring a script.
 
