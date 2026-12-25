@@ -1,0 +1,85 @@
+name: usability
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lists its styles
+        run: ./scripts/install.sh --list | grep -q stripe
+
+      - name: Writes the universal file by default
+        run: |
+          cd "$(mktemp -d)"
+          cp -r "$GITHUB_WORKSPACE"/{apis,UNIVERSAL.md,scripts} .
+          ./scripts/install.sh
+          head -1 API.md | grep -q 'universal'
+
+      - name: Writes a style, appends a spec, and wires up AGENTS.md
+        run: |
+          cd "$(mktemp -d)"
+          cp -r "$GITHUB_WORKSPACE"/{apis,UNIVERSAL.md,scripts} .
+          echo '# Agent notes' > AGENTS.md
+          ./scripts/install.sh stripe --errors
+          head -1 API.md | grep -q 'Stripe'
+          grep -q 'RFC 9457' API.md
+          grep -q '@API.md' AGENTS.md
+          # Re-running must not duplicate the pointer.
+          ./scripts/install.sh stripe --force
+          test "$(grep -c '@API.md' AGENTS.md)" -eq 1
+
+      - name: Refuses an unknown style and refuses to clobber
+        run: |
+          cd "$(mktemp -d)"
+          cp -r "$GITHUB_WORKSPACE"/{apis,UNIVERSAL.md,scripts} .
+          ! ./scripts/install.sh not-a-real-style 2>/dev/null
+          ./scripts/install.sh
+          ! ./scripts/install.sh 2>/dev/null
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The action is consumed as ./, which is how a caller would use it from
+      # this repo. A clean spec must pass with findings non-blocking.
+      - name: Reviews a clean spec
+        uses: ./
+        id: clean
+        with:
+          spec: scripts/fixtures/good.json
+
+      - name: The clean spec reported nothing
+        run: |
+          test "${{ steps.clean.outputs.total }}" = "0" \
+            || { echo "expected 0 findings, got ${{ steps.clean.outputs.total }}"; exit 1; }
+
+      - name: Reviews a bad spec without blocking
+        uses: ./
+        id: bad
+        with:
+          spec: scripts/fixtures/bad.json
+          fail-on-findings: 'false'
+
+      - name: The bad spec reported errors
+        run: |
+          test "${{ steps.bad.outputs.errors }}" -gt 0 \
+            || { echo "expected errors, got none"; exit 1; }
+
+      - name: A bad spec blocks when asked to
+        run: |
+          # Can't call a failing composite action inline, so invoke the script
+          # the same way the action does.
+          if python3 scripts/review-openapi.py scripts/fixtures/bad.json > /dev/null; then
+            echo "expected a non-zero exit"; exit 1
+          fi
