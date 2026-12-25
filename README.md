@@ -1,0 +1,125 @@
+# awesome-api-md
+
+**Drop-in `API.md` files that make your coding agent design APIs like Stripe,
+GitHub, Google or Twilio — instead of generic CRUD.**
+
+<p align="center">
+  <img src="https://img.shields.io/badge/last%20verified-2026--12--25-2ea44f?style=flat-square" alt="Last verified 2026-12-25">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC0-blue?style=flat-square" alt="License: CC0"></a>
+  <a href="VERIFICATION.md"><img src="https://img.shields.io/badge/claims-sourced%20%2B%20measured-7b5cff?style=flat-square" alt="Claims sourced and measured"></a>
+</p>
+
+Ask an agent to "add a REST endpoint" and you get `POST /createUser`, a 200 with
+`{"success": false}`, offset pagination, and an error body invented on the
+spot. Not because the model is bad at APIs, but because nothing in the repo told
+it which conventions this project follows.
+
+An `API.md` tells it. One file, committed next to your code, that says how your
+API names things, paginates, versions, and fails.
+
+---
+
+## Use it
+
+```bash
+# the style-neutral one: the decisions all four agree on
+curl -o API.md https://raw.githubusercontent.com/Dhairya-007/awesome-api-md/main/UNIVERSAL.md
+
+# or imitate a specific API
+curl -o API.md https://raw.githubusercontent.com/Dhairya-007/awesome-api-md/main/apis/stripe/API.md
+```
+
+Commit it to your repo root. Agents that read repo context pick it up on their
+own; otherwise reference it from `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+When designing or changing an HTTP endpoint, follow @API.md.
+```
+
+Then the request "add an endpoint for refunds" produces
+`POST /v1/refunds` with a type-prefixed ID, an `Idempotency-Key`, a cursor list
+and a `402` for a refused refund — because the file said so.
+
+---
+
+## The files
+
+| File | Style in one line | Reach for it when |
+|---|---|---|
+| **[UNIVERSAL.md](UNIVERSAL.md)** | What all four agree on, and an honest account of where they split | You want an unsurprising API and no particular accent |
+| **[Stripe](apis/stripe/API.md)** | Flat typed objects, idempotent writes, versions pinned per account | Money, or anything that must not happen twice |
+| **[GitHub](apis/github/API.md)** | Nested nouns, date-header versioning, `Link` pagination, loud rate limits | Read-heavy public APIs with integrators you don't control |
+| **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
+| **[Twilio](apis/twilio/API.md)** | Prefixed SIDs, numeric error dictionary, webhook-completed work | Asynchronous real-world work: messages, calls, jobs |
+
+Every file has the same four parts: **rules** an agent can follow, the five
+**recognisable markers** of the style, a **do not copy** section, and
+**sources**.
+
+---
+
+## What makes this different
+
+Two things, and they are both in the files rather than in this README.
+
+**Every claim is sourced, and some are measured.** Most API style guides are
+written from memory. These cite the vendor page each rule came from, and where
+the docs were silent, the answer came from asking the live API. The scripts are
+in [`scripts/verify/`](scripts/verify) and the raw output is in
+[VERIFICATION.md](VERIFICATION.md), so you can check the work or re-run it after
+the vendor changes something.
+
+Three things the documentation does not tell you, measured on 2026-12-25:
+
+- GitHub's error body is `{message, documentation_url, status}` — and `status`
+  is a **string**, `"404"`. No GitHub doc prints the envelope.
+- A `304 Not Modified` costs **nothing** on GitHub's authenticated bucket:
+  four ETag replays, `x-ratelimit-used` pinned at 53. The rate-limit docs never
+  say either way, and the answer is what makes ETag polling viable.
+- `GET /repos/{owner}/{repo}/` with a trailing slash is a **404** where the same
+  path without it is a 200.
+
+**Every file has a "do not copy" section.** These APIs carry fifteen years of
+compatibility scars, and a list that copies them uncritically is worse than no
+list. Stripe's form-encoded bodies and Unix timestamps, Twilio's PascalCase
+requests against snake_case responses, Google's colon-delimited custom methods —
+all called out, with what to do instead. The point is to imitate the judgment,
+not the scar tissue.
+
+---
+
+## The one table worth the visit
+
+Where the four genuinely disagree, with a recommendation for each. Full
+reasoning in [UNIVERSAL.md](UNIVERSAL.md#part-2-where-they-disagree).
+
+| Question | Stripe | GitHub | Google | Twilio |
+|---|---|---|---|---|
+| Forbidden resource | not established | **`404`** | `403`, checked before existence | not established |
+| Page links live in | `has_more` + last ID | `Link` header | `next_page_token` | `next_page_uri` |
+| Total count | no | no | optional estimate | no |
+| Cursor is | an object ID | opaque | strictly opaque | opaque token |
+| Partial update | `PATCH` | `PATCH` | `PATCH` only, with `update_mask` | `POST` |
+| Version pinned by | account + header | date header | URL segment | date in path |
+| Timestamps | Unix seconds | ISO 8601 | ISO 8601 | RFC 2822 |
+
+"not established" means the vendor documents what `403` *means* but not what it
+returns for a resource belonging to another account. Rather than guess, it is
+left open — and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to close it.
+
+---
+
+## Contributing
+
+A new `API.md` is welcome if it follows the format and **cites its sources**.
+An unsourced rule will not be merged — the sourcing is the product. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+Most wanted: Shopify, Cloudflare, Slack, Atlassian, Zalando's RESTful
+guidelines, and a gRPC-first file. Corrections to anything already here are
+worth more than a new file, especially if you bring a script.
+
+## License
+
+[CC0 1.0](LICENSE). Public domain. Copy these into your repo, change them,
+ship them, no attribution needed.
