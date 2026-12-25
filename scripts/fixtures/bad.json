@@ -1,0 +1,81 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Deliberately bad API", "version": "1.0.0" },
+  "paths": {
+    "/getUsers": {
+      "get": {
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "users": { "type": "array", "items": { "$ref": "#/components/schemas/User" } },
+                    "total_count": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "bad request" }
+        }
+      }
+    },
+    "/users/{id}": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id"],
+                "properties": {
+                  "id": { "type": "integer" },
+                  "emailAddress": { "type": "string" },
+                  "displayName": { "type": "string" },
+                  "created_at": { "type": "integer" },
+                  "updated_at": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "message": { "type": "string" } } }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "type": "object", "properties": { "deleted": { "type": "boolean" } } } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "emailAddress": { "type": "string" },
+          "displayName": { "type": "string" },
+          "avatar_url": { "type": "string" },
+          "created_at": { "type": "integer" },
+          "last_seen_at": { "type": "integer" },
+          "signup_date": { "type": "string", "format": "rfc2822" }
+        }
+      }
+    }
+  }
+}
