@@ -16,7 +16,7 @@ jobs:
   lychee:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Check every link in every markdown file
         uses: lycheeverse/lychee-action@v2
         with:
