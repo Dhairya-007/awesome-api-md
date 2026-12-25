@@ -1,0 +1,146 @@
+name: Review OpenAPI conventions
+description: >-
+  Check an OpenAPI description against the API conventions in awesome-api-md,
+  and write the findings to the job summary.
+author: Dhairya-007
+
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  spec:
+    description: >-
+      Path to an OpenAPI JSON or YAML file. Several may be given, one per line
+      or separated by spaces; each is reviewed in turn.
+    required: true
+  strict:
+    description: Fail on warnings as well as errors.
+    required: false
+    default: 'false'
+  fail-on-findings:
+    description: >-
+      Whether findings fail the job. Set to false to report into the summary
+      without blocking a merge, which is the right setting for adoption.
+    required: false
+    default: 'true'
+  max-per-rule:
+    description: Places to list per rule before collapsing to a count. 0 for all.
+    required: false
+    default: '5'
+  comment:
+    description: >-
+      Post the findings as a pull request comment, replacing the previous one.
+      Needs github-token and pull-requests write permission.
+    required: false
+    default: 'false'
+  github-token:
+    description: Token used when comment is true.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  errors:
+    description: Number of error-level findings across every spec.
+    value: ${{ steps.review.outputs.errors }}
+  warnings:
+    description: Number of warning-level findings.
+    value: ${{ steps.review.outputs.warnings }}
+  total:
+    description: Total findings.
+    value: ${{ steps.review.outputs.total }}
+
+runs:
+  using: composite
+  steps:
+    - name: Review
+      id: review
+      shell: bash
+      env:
+        # Quoted into the environment rather than interpolated into the script,
+        # so a path cannot run as shell.
+        INPUT_SPEC: ${{ inputs.spec }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_MAX_PER_RULE: ${{ inputs.max-per-rule }}
+      run: |
+        set -euo pipefail
+
+        flags=(--max-per-rule "$INPUT_MAX_PER_RULE")
+        [[ "$INPUT_STRICT" == "true" ]] && flags+=(--strict)
+
+        errors=0 warnings=0 total=0 failed=0
+        : > /tmp/api-md-summary.md
+
+        while read -r spec; do
+          [[ -z "$spec" ]] && continue
+          if [[ ! -f "$spec" ]]; then
+            # A missing file is a misconfiguration, not a finding, so it fails
+            # the job even when fail-on-findings is false.
+            printf '::error::no such spec file: %s\n' "$spec"
+            exit 1
+          fi
+
+          python3 "$GITHUB_ACTION_PATH/scripts/review-openapi.py" \
+            "$spec" "${flags[@]}" --markdown >> /tmp/api-md-summary.md || failed=1
+          printf '\n' >> /tmp/api-md-summary.md
+
+          # Counts come from the JSON view of the same run.
+          python3 "$GITHUB_ACTION_PATH/scripts/review-openapi.py" \
+            "$spec" --json > /tmp/api-md-findings.json || true
+          read -r spec_errors spec_warnings spec_total < <(
+            python3 -c '
+import json, sys
+d = json.load(open("/tmp/api-md-findings.json"))
+s = d["summary"]
+print(s.get("error", 0), s.get("warning", 0), len(d["findings"]))'
+          )
+          errors=$(( errors + spec_errors ))
+          warnings=$(( warnings + spec_warnings ))
+          total=$(( total + spec_total ))
+        done < <(printf '%s\n' $INPUT_SPEC)
+
+        {
+          echo "## API conventions"
+          echo
+          cat /tmp/api-md-summary.md
+          echo
+          echo "Rules from [awesome-api-md](https://github.com/Dhairya-007/awesome-api-md)."
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        {
+          echo "errors=$errors"
+          echo "warnings=$warnings"
+          echo "total=$total"
+          echo "failed=$failed"
+        } >> "$GITHUB_OUTPUT"
+
+        printf '%s error, %s warning, %s total\n' "$errors" "$warnings" "$total"
+
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -euo pipefail
+        marker='<!-- awesome-api-md -->'
+        { echo "$marker"; echo "## API conventions"; echo; cat /tmp/api-md-summary.md; } > /tmp/api-md-comment.md
+
+        # Replace our previous comment rather than stacking a new one each push.
+        previous=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+          --jq "[.[] | select(.body | startswith(\"$marker\"))] | .[-1].id // empty")
+        if [[ -n "$previous" ]]; then
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${previous}" \
+            -F body=@/tmp/api-md-comment.md > /dev/null
+        else
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+            -F body=@/tmp/api-md-comment.md > /dev/null
+        fi
+
+    - name: Fail if findings should block
+      if: ${{ inputs.fail-on-findings == 'true' && steps.review.outputs.failed == '1' }}
+      shell: bash
+      run: |
+        echo "::error::API convention review found blocking issues. See the job summary."
+        exit 1
