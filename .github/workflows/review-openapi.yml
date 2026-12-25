@@ -28,22 +28,23 @@ jobs:
             exit 1
           fi
 
-      - name: Every rule in bad.json is actually caught
+      - name: Every rule has a fixture that exercises it
         run: |
           # The reviewer exits 1 on findings, which is the point of it, and the
           # step runs under `bash -e`. The assertion below is the real check.
           python3 scripts/review-openapi.py scripts/fixtures/bad.json --json > findings.json || true
           python3 - <<'PY'
           import json
-          expected = {
-              "pagination-offset", "pagination-no-limit", "total-count",
-              "error-schema-missing", "error-no-code", "mixed-casing",
-              "timestamp-format", "integer-id", "put-for-partial", "no-429",
-              "delete-returns-body", "verb-in-path",
-          }
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("r", "scripts/review-openapi.py")
+          reviewer = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(reviewer)
+          # Read the rule list from the source, so adding a rule without a
+          # fixture that exercises it fails here rather than passing silently.
+          expected = set(reviewer.RULES)
           found = {f["rule"] for f in json.load(open("findings.json"))["findings"]}
           missing = expected - found
-          assert not missing, f"rules silently stopped firing: {sorted(missing)}"
+          assert not missing, f"no fixture exercises: {sorted(missing)}"
           print(f"all {len(expected)} rules fired")
           PY
 
