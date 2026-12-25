@@ -1,0 +1,36 @@
+name: Correction
+description: Something in a file is wrong or out of date
+labels: [correction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Corrections are worth more here than new files. Thank you.
+  - type: input
+    id: file
+    attributes:
+      label: Which file
+      placeholder: apis/stripe/API.md
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What it currently says
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Where you checked
+      description: >-
+        A documentation link with the date you read it, or the output of a
+        request against the live API. If you have a script, paste it.
+    validations:
+      required: true

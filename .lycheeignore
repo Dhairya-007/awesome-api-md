@@ -1,0 +1,5 @@
+# Example and placeholder hosts used in the API.md rule snippets.
+^https?://(api|docs|dashboard|library)\.example\.com
+^https?://.*\.acme\.
+# Error-code pages that only resolve for signed-in accounts.
+^https://dashboard\.stripe\.com/

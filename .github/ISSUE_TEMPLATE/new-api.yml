@@ -1,0 +1,39 @@
+name: New API.md
+description: Propose a style file for an API that isn't covered
+labels: [new-api]
+body:
+  - type: input
+    id: api
+    attributes:
+      label: Which API
+      placeholder: Shopify Admin API
+    validations:
+      required: true
+  - type: textarea
+    id: identity
+    attributes:
+      label: The style in one line
+      description: What would someone recognise this API by?
+    validations:
+      required: true
+  - type: textarea
+    id: distinct
+    attributes:
+      label: What it does that the existing four don't
+      description: >-
+        If it would mostly repeat Stripe, GitHub, Google AIP or Twilio, say what
+        the difference is. Four good files beat twenty overlapping ones.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Documentation you would cite
+    validations:
+      required: true
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Are you writing it?
+      options:
+        - label: I'll open the PR myself
