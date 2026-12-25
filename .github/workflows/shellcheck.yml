@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Lint the verification scripts
-        run: shellcheck scripts/verify/*.sh
+        run: shellcheck scripts/verify/*.sh scripts/install.sh
       - name: Check they are executable
         run: |
           for script in scripts/verify/*.sh; do
