@@ -52,10 +52,15 @@ and a `402` for a refused refund — because the file said so.
 | **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
 | **[Twilio](apis/twilio/API.md)** | Prefixed SIDs, numeric error dictionary, webhook-completed work | Asynchronous real-world work: messages, calls, jobs |
 | **[Slack](apis/slack/API.md)** | RPC methods under one path, an `ok` envelope, tiered rate limits | Operations that are verbs and refuse to become nouns |
+| **[RFC 9457](apis/rfc9457/API.md)** | The IETF standard error body: `application/problem+json` | Errors, in any of the above — it is a standard, not a house style |
 
 Every file has the same four parts: **rules** an agent can follow, the five
 **recognisable markers** of the style, a **do not copy** section, and
 **sources**.
+
+The first five are house styles, and each invents its own error body. RFC 9457
+is the standard that replaces that one part, so pair it with whichever style
+you pick.
 
 ---
 
@@ -84,9 +89,13 @@ python3 scripts/review-openapi.py openapi.yaml
         ... and 6 more (--max-per-rule 0 to see them)
 ```
 
-Twelve rules, grouped so one mistake in forty places reads as one mistake.
+Seventeen rules, grouped so one mistake in forty places reads as one mistake.
 Exits non-zero on errors, so it gates a pull request; `--json` for tooling,
 `--strict` to fail on warnings too, `--rules` to list everything it checks.
+
+Among them, `success-flag` catches the Slack antipattern in your own spec: a
+boolean `success` or `ok` in a 2xx body means failures are reported in the body
+and `raise_for_status()` cannot see them.
 
 It reads structure, not intent, so it also prints the checks it *cannot* make
 from a description — whether your cursors are really opaque, whether your

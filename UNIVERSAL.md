@@ -37,6 +37,12 @@ arrived at all of them independently.
 - **Link to documentation from inside the error.** Every one of the four does
   it: `documentation_url`, `doc_url`, `more_info`, `Help.links`. It is the
   cheapest support-cost reduction available to an API.
+- **Consider not designing an error body at all.** All five house styles here
+  invented one, and [RFC 9457](apis/rfc9457/API.md) standardised the same idea:
+  `application/problem+json`, a `type` URI as the stable identifier, `title`
+  and `detail` for humans, extensions for everything specific to you. A
+  gateway, a client library or a test tool can recognise it without reading
+  your documentation, which no bespoke shape achieves.
 - **Name the offending field.** `param`, `errors[].field`, `BadRequest`
   violations. A form cannot highlight what it cannot locate.
 
