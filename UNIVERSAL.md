@@ -94,7 +94,9 @@ arrived at all of them independently.
   seconds (Stripe), not RFC 2822 (Twilio). Both of those are compatibility
   scars, and both of their own docs effectively admit it.
 - **Numbers as JSON numbers.** The one defensible exception is decimal money,
-  as a string, documented as such on purpose.
+  and it is not really an exception: a JSON number is an IEEE double, so
+  `0.1 + 0.2` is not `0.3`. Send money as a documented decimal string, or as an
+  integer count of minor units. Shopify does the former deliberately.
 - **An absent value is `null`, consistently** — not omitted sometimes and null
   other times.
 - **Give mutable objects a `metadata` map.** It is the pressure valve that stops
@@ -144,6 +146,22 @@ Three of four say no. Twilio exposes `page` and `page_size` but still no total.
 If a UI genuinely needs "1–50 of 1,284", put it behind an explicit opt-in
 parameter so the expensive query only runs when someone asks for it, and treat
 it as an estimate.
+
+### What happens when a caller asks for a version you retired?
+
+| | Choice |
+|---|---|
+| **GitHub** | `400` for unknown, `410 Gone` for retired. The call fails loudly. |
+| **Shopify** | Serve it with the oldest supported version and say so in a response header. The call succeeds, differently. |
+
+Failing is honest and strands an integration whose author stopped watching.
+Falling forward keeps it running and silently changes its behaviour. **Choose by
+what breaking costs your users:** if a dead integration means a merchant cannot
+take orders, fall forward; if a silently different answer means corrupt data,
+fail.
+
+Whichever you pick, return the version actually used in a response header, so a
+client that cares can tell.
 
 ### How opaque should a cursor be?
 
