@@ -87,13 +87,9 @@ runs:
           # Counts come from the JSON view of the same run.
           python3 "$GITHUB_ACTION_PATH/scripts/review-openapi.py" \
             "$spec" --json > /tmp/api-md-findings.json || true
-          read -r spec_errors spec_warnings spec_total < <(
-            python3 -c '
-import json, sys
-d = json.load(open("/tmp/api-md-findings.json"))
-s = d["summary"]
-print(s.get("error", 0), s.get("warning", 0), len(d["findings"]))'
-          )
+          # One line on purpose: a line at column zero would end the YAML
+          # block scalar and the runner would read it as a new top-level key.
+          read -r spec_errors spec_warnings spec_total < <(python3 -c 'import json; d = json.load(open("/tmp/api-md-findings.json")); s = d["summary"]; print(s.get("error", 0), s.get("warning", 0), len(d["findings"]))')
           errors=$(( errors + spec_errors ))
           warnings=$(( warnings + spec_warnings ))
           total=$(( total + spec_total ))

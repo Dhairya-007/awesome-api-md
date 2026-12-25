@@ -42,9 +42,18 @@ jobs:
         run: |
           cd "$(mktemp -d)"
           cp -r "$GITHUB_WORKSPACE"/{apis,UNIVERSAL.md,scripts} .
-          ! ./scripts/install.sh not-a-real-style 2>/dev/null
+
+          # Written as explicit ifs, not `! cmd`: a negated command is exempt
+          # from errexit, so a negative assertion that wrongly succeeds would
+          # not fail the step.
+          if ./scripts/install.sh not-a-real-style 2>/dev/null; then
+            echo 'an unknown style should have been rejected'; exit 1
+          fi
+
           ./scripts/install.sh
-          ! ./scripts/install.sh 2>/dev/null
+          if ./scripts/install.sh 2>/dev/null; then
+            echo 'should have refused to overwrite API.md'; exit 1
+          fi
 
   action:
     runs-on: ubuntu-latest
