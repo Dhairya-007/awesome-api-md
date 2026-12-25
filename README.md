@@ -21,24 +21,61 @@ API names things, paginates, versions, and fails.
 
 ## Use it
 
+**One command.** Picks a style, writes `API.md`, and points your agent at it:
+
 ```bash
-# the style-neutral one: the decisions all four agree on
+curl -fsSL https://raw.githubusercontent.com/Dhairya-007/awesome-api-md/main/scripts/install.sh \
+  | bash -s -- stripe --errors
+```
+
+```
+wrote API.md from apis/stripe/API.md
+appended RFC 9457 errors
+added a pointer to AGENTS.md
+```
+
+`--errors` and `--caching` append the RFC 9457 and RFC 9111 rules, because most
+projects want a house style *plus* a standard error body and sane caching.
+`--list` shows the twenty styles, `--output` writes elsewhere, and nothing is
+overwritten without asking.
+
+**Or just take the file**, if you'd rather not run a script:
+
+```bash
 curl -o API.md https://raw.githubusercontent.com/Dhairya-007/awesome-api-md/main/UNIVERSAL.md
-
-# or imitate a specific API
-curl -o API.md https://raw.githubusercontent.com/Dhairya-007/awesome-api-md/main/apis/stripe/API.md
 ```
 
-Commit it to your repo root. Agents that read repo context pick it up on their
-own; otherwise reference it from `AGENTS.md` or `CLAUDE.md`:
+Then the request "add an endpoint for refunds" produces `POST /v1/refunds` with
+a type-prefixed ID, an `Idempotency-Key`, a cursor list and a `402` for a
+refused refund — because the file said so.
 
-```markdown
-When designing or changing an HTTP endpoint, follow @API.md.
+---
+
+## Keep it honest in CI
+
+The twenty rules are also a check. Add it to a workflow and every pull request
+that touches your spec gets a summary table, each finding linked to the rule it
+came from:
+
+```yaml
+- uses: Dhairya-007/awesome-api-md@main
+  with:
+    spec: openapi.yaml
+    fail-on-findings: 'false'   # report first, enforce once you're clean
 ```
 
-Then the request "add an endpoint for refunds" produces
-`POST /v1/refunds` with a type-prefixed ID, an `Idempotency-Key`, a cursor list
-and a `402` for a refused refund — because the file said so.
+Set `comment: 'true'` (with `pull-requests: write`) to put the table in a PR
+comment that updates in place rather than stacking one per push.
+
+Or as a pre-commit hook:
+
+```yaml
+repos:
+  - repo: https://github.com/Dhairya-007/awesome-api-md
+    rev: main
+    hooks:
+      - id: review-openapi
+```
 
 ---
 
@@ -129,7 +166,8 @@ python3 scripts/review-openapi.py openapi.yaml
 
 Twenty rules, grouped so one mistake in forty places reads as one mistake.
 Exits non-zero on errors, so it gates a pull request; `--json` for tooling,
-`--strict` to fail on warnings too, `--rules` to list everything it checks.
+`--markdown` for a CI summary, `--strict` to fail on warnings too, `--rules` to
+list everything it checks.
 
 Among them, `success-flag` catches the Slack antipattern in your own spec — a
 boolean `success` or `ok` in a 2xx body means failures are reported in the body
