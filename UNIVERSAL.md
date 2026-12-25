@@ -34,6 +34,12 @@ arrived at all of them independently.
 - **Keep the code vocabulary small and closed** at the top level. Stripe has
   four error types. GitHub has six validation codes. A client can exhaustively
   handle six things; it cannot handle sixty.
+- **Say what the client should do, not just what went wrong.**
+  [gRPC's status guidance](apis/grpc/API.md#retryability-stated-as-a-decision-procedure)
+  is the model: `UNAVAILABLE` means retry this call, `ABORTED` means retry at a
+  higher level, `FAILED_PRECONDITION` means do not retry until something is
+  fixed. Most error vocabularies describe the failure and leave retry strategy
+  to guesswork.
 - **Link to documentation from inside the error.** Every one of the four does
   it: `documentation_url`, `doc_url`, `more_info`, `Help.links`. It is the
   cheapest support-cost reduction available to an API.
@@ -195,6 +201,24 @@ with its envelope attached, while Slack answers `200` for `not_authed`. **If
 you want an envelope, take Cloudflare's version.** Carrying it instead of a
 status code breaks `raise_for_status()`, retry middleware, caches and every
 error-rate dashboard pointed at your service.
+
+### Who owns the time budget?
+
+| | Choice |
+|---|---|
+| **Most HTTP APIs** | Each hop picks its own timeout. They compose by accident. |
+| **gRPC** | The caller sets a deadline; it propagates down the call tree as a recomputed timeout. |
+| **Azure** | Work over ~1s becomes an LRO: `202` plus a status monitor the client polls. |
+
+The HTTP default is the broken one. A leaf service keeps working for a request
+whose originator gave up ten seconds ago, which is how a system falls over under
+load. [gRPC's propagated deadline](apis/grpc/API.md#deadlines-the-idea-worth-taking)
+fixes it at the protocol level; [Azure's
+LRO](apis/microsoft-azure/API.md#long-running-operations) fixes it by making
+slow work an addressable resource instead of a held-open connection.
+
+If you are building over HTTP and can do neither, at least pass a deadline
+header down your own call tree and honour it.
 
 ### Custom actions
 

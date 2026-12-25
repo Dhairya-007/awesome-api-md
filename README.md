@@ -1,7 +1,7 @@
 # awesome-api-md
 
-**Drop-in `API.md` files that make your coding agent design APIs like Stripe,
-GitHub, Google or Twilio — instead of generic CRUD.**
+**20 drop-in `API.md` files that make your coding agent design APIs like
+Stripe, GitHub, Kubernetes or gRPC — instead of generic CRUD.**
 
 <p align="center">
   <img src="https://img.shields.io/badge/last%20verified-2026--12--25-2ea44f?style=flat-square" alt="Last verified 2026-12-25">
@@ -44,28 +44,61 @@ and a `402` for a refused refund — because the file said so.
 
 ## The files
 
+Start here if you want one file and no particular accent:
+
+| File | What it is |
+|---|---|
+| **[UNIVERSAL.md](UNIVERSAL.md)** | What they all agree on, plus an honest account of the six places they split |
+
+**House styles** — how a real API actually behaves, with the compatibility scars
+called out:
+
 | File | Style in one line | Reach for it when |
 |---|---|---|
-| **[UNIVERSAL.md](UNIVERSAL.md)** | What all four agree on, and an honest account of where they split | You want an unsurprising API and no particular accent |
 | **[Stripe](apis/stripe/API.md)** | Flat typed objects, idempotent writes, versions pinned per account | Money, or anything that must not happen twice |
 | **[GitHub](apis/github/API.md)** | Nested nouns, date-header versioning, `Link` pagination, loud rate limits | Read-heavy public APIs with integrators you don't control |
-| **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
 | **[Twilio](apis/twilio/API.md)** | Prefixed SIDs, numeric error dictionary, webhook-completed work | Asynchronous real-world work: messages, calls, jobs |
 | **[Slack](apis/slack/API.md)** | RPC methods under one path, an `ok` envelope, tiered rate limits | Operations that are verbs and refuse to become nouns |
 | **[Shopify](apis/shopify/API.md)** | A version per quarter, requests that fall forward, cost-based limits | Platforms other people build businesses on |
-| **[Kubernetes](apis/kubernetes/API.md)** | `spec` you write, `status` the system writes, reconciled not replayed | Anything where "did it work?" honestly answers "not yet" |
 | **[Cloudflare](apis/cloudflare/API.md)** | `{success, errors, messages, result}` — with correct status codes, not instead of them | A uniform response shape, somewhere to put warnings |
-| **[Zalando](apis/zalando/API.md)** | Numbered MUST/SHOULD rules, `snake_case`, no URL versioning | Many teams whose APIs must look like one product |
-| **[RFC 9457](apis/rfc9457/API.md)** | The IETF standard error body: `application/problem+json` | Errors, in any of the above — it is a standard, not a house style |
+| **[Discord](apis/discord/API.md)** | Snowflake IDs, rate limits bucketed per route and resource | Many third-party clients that must self-regulate |
+| **[OpenAI](apis/openai/API.md)** | `stream: true`, typed stream events, cost counted in tokens | Expensive variable work whose partial output is useful |
+
+**Organisation guidelines** — numbered, enforceable rules written to make many
+teams' APIs look like one:
+
+| File | Style in one line | Reach for it when |
+|---|---|---|
+| **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
+| **[Zalando](apis/zalando/API.md)** | Numbered MUST/SHOULD rules, `snake_case`, no URL versioning | Rules a linter can check and a reviewer can cite |
+| **[Microsoft Azure](apis/microsoft-azure/API.md)** | `202` plus a polled status monitor, required `api-version`, idempotent `POST` | Operations that routinely outlive a request |
+| **[Kubernetes](apis/kubernetes/API.md)** | `spec` you write, `status` the system writes, reconciled not replayed | Anything where "did it work?" honestly answers "not yet" |
+
+**Specifications** — implement one and generic tooling already understands you:
+
+| File | Style in one line | Reach for it when |
+|---|---|---|
+| **[RFC 9457](apis/rfc9457/API.md)** | The IETF standard error body: `application/problem+json` | Errors, in any style here. Don't design your own |
+| **[RFC 9111](apis/rfc9111/API.md)** | HTTP caching: freshness, validation, `Vary`, invalidation | Always. Anything sits between you and your clients |
 | **[JSON:API](apis/jsonapi/API.md)** | `application/vnd.api+json`: relationships, `included`, sparse fieldsets | Data that is a graph the client has to traverse |
+| **[Server-Sent Events](apis/sse/API.md)** | `text/event-stream`, blank-line framing, free reconnection | Results that arrive in pieces, one direction only |
+| **[Standard Webhooks](apis/standard-webhooks/API.md)** | Signed `webhook-id` / `-timestamp` / `-signature` deliveries | Events you push to endpoints you don't control |
+
+**Non-HTTP** — different transport, same design questions:
+
+| File | Style in one line | Reach for it when |
+|---|---|---|
+| **[GraphQL](apis/graphql/API.md)** | One endpoint, a typed schema, cursor connections, no versioning | Clients need different shapes of the same data |
+| **[gRPC](apis/grpc/API.md)** | Four RPC kinds, propagating deadlines, a 17-value status enum | Services calling services, at volume, inside your own system |
+| **[AWS SigV4](apis/aws-sigv4/API.md)** | Per-request signatures over a canonicalised request | A stolen credential must not be replayable |
 
 Every file has the same four parts: **rules** an agent can follow, the five
 **recognisable markers** of the style, a **do not copy** section, and
 **sources**.
 
-Eight are house styles or org guidelines; RFC 9457 and JSON:API are
-specifications. RFC 9457 replaces just the error body of any of them, so pair
-it with whichever you pick.
+Several are designed to be combined. RFC 9457 replaces the error body of any
+style; RFC 9111 governs caching for all of them; Standard Webhooks covers the
+outbound half; SSE supplies the wire format OpenAI's streaming relies on.
 
 ---
 
@@ -124,7 +157,7 @@ in [`scripts/verify/`](scripts/verify) and the raw output is in
 [VERIFICATION.md](VERIFICATION.md), so you can check the work or re-run it after
 the vendor changes something.
 
-Three things the documentation does not tell you, measured on 2026-12-25:
+Four things the documentation does not tell you, measured on 2026-12-25:
 
 - GitHub's error body is `{message, documentation_url, status}` — and `status`
   is a **string**, `"404"`. No GitHub doc prints the envelope.
@@ -137,6 +170,9 @@ Three things the documentation does not tell you, measured on 2026-12-25:
   say either way, and the answer is what makes ETag polling viable.
 - `GET /repos/{owner}/{repo}/` with a trailing slash is a **404** where the same
   path without it is a 200.
+- Discord's unauthenticated `401` carries `"code": 0` — the catch-all — and **no
+  rate-limit headers at all**, so the documented error model only begins once a
+  request is authenticated and routed.
 
 **Every file has a "do not copy" section.** These APIs carry fifteen years of
 compatibility scars, and a list that copies them uncritically is worse than no
