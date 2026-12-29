@@ -215,7 +215,7 @@ Expensive, variable work: streaming, models and versions that move fast.
 
 Control planes for slow, asynchronous, reconciled operations.
 
-- [**Cloudflare**](apis/cloudflare/API.md) - `{success, errors, messages, result}` — with correct status codes, not instead of them. *Reach for it:* A uniform response shape, somewhere to put warnings.
+- [**Cloudflare**](apis/cloudflare/API.md) - `{success, errors, messages, result}` — with correct status codes, not instead of them. *Reach for it:* a uniform response shape, somewhere to put warnings.
 - [**Microsoft Azure**](apis/microsoft-azure/API.md) - `202` plus a polled status monitor, required `api-version`, idempotent `POST`. *Reach for it:* operations that routinely outlive a request.
 - [**Kubernetes**](apis/kubernetes/API.md) - `spec` you write, `status` the system writes, reconciled not replayed. *Reach for it:* anything where "did it work?" honestly answers "not yet".
 - [**DigitalOcean**](apis/digitalocean/API.md) - Resource-named roots, slugs, and pollable action objects for slow work. *Reach for it:* developer cloud APIs with async infrastructure operations.
@@ -237,7 +237,7 @@ Who is calling, and proving it.
 - [**OpenID Connect**](apis/openid-connect/API.md) - OAuth plus signed ID Token, iss+sub identity, discovery document. *Reach for it:* login and SSO that must identify users.
 - [**Auth0 Management**](apis/auth0/API.md) - Provider-qualified user IDs, two metadata buckets, Lucene user search. *Reach for it:* identity admin planes with narrowly scoped machine tokens.
 - [**Okta Management**](apis/okta/API.md) - Status-guarded lifecycle verbs, HAL links, E0000 error codes. *Reach for it:* objects moving through governed lifecycle states.
-- [**AWS SigV4**](apis/aws-sigv4/API.md) - Per-request signatures over a canonicalised request. *Reach for it:* A stolen credential must not be replayable.
+- [**AWS SigV4**](apis/aws-sigv4/API.md) - Per-request signatures over a canonicalised request. *Reach for it:* a stolen credential must not be replayable.
 
 ### 📏 Organisation Guidelines
 
