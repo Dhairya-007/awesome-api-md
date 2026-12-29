@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsorships · Dhairya-007 open source</title>
+<meta name="description" content="Put your product in front of developers who build APIs, data grids and security tooling with coding agents.">
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a30; --line: #24304d; --ink: #e8ecf6; --mute: #9aa6c4;
+    --violet: #8b74ff; --indigo: #6366f1; --teal: #10b981;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .brand { font: 600 15px var(--mono); text-decoration: none; }
+  .brand span { color: var(--mute); }
+  .btn { display: inline-block; font: 600 14px var(--sans); text-decoration: none; padding: 10px 16px; border-radius: 8px;
+         background: var(--violet); color: #0b1020; white-space: nowrap; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .hero { padding: 72px 0 40px; position: relative; }
+  .hero::before { content: ""; position: absolute; inset: -40px -20% auto auto; width: 520px; height: 520px;
+                  background: radial-gradient(circle, rgba(139,116,255,.18), transparent 62%); pointer-events: none; }
+  .eyebrow { font: 600 12px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--violet); }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 14px 0 16px; letter-spacing: -.02em; }
+  .lede { color: var(--mute); max-width: 680px; font-size: 18px; margin: 0 0 28px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 8px 0 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .stat b { display: block; font: 700 26px var(--mono); }
+  .stat span { color: var(--mute); font-size: 13px; }
+  h2 { font-size: 22px; margin: 56px 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .sub { color: var(--mute); margin: 10px 0 22px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; }
+  .card h3 { margin: 0; font: 700 17px var(--mono); }
+  .card h3 a { text-decoration: none; }
+  .card h3 a:hover { text-decoration: underline; }
+  .card p { color: var(--mute); margin: 8px 0 14px; font-size: 15px; }
+  .label { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin: 12px 0 6px; }
+  .card ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+  .card li { margin: 3px 0; }
+  .metrics { display: flex; gap: 18px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font: 600 14px var(--mono); }
+  .metrics span { color: var(--mute); font-weight: 400; }
+  .pill { display: inline-block; font: 600 11px var(--mono); color: var(--teal); border: 1px solid rgba(16,185,129,.4);
+          border-radius: 999px; padding: 2px 8px; margin-left: 8px; vertical-align: 2px; }
+  .policy { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .policy div { border-left: 3px solid var(--indigo); padding: 4px 0 4px 14px; color: var(--mute); font-size: 15px; }
+  .policy b { color: var(--ink); display: block; }
+  .contact { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 32px; margin: 56px 0 24px;
+             display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; }
+  .contact h2 { border: 0; margin: 0 0 6px; padding: 0; }
+  .contact p { color: var(--mute); margin: 0; max-width: 620px; }
+  footer { color: var(--mute); font-size: 13px; padding: 24px 0 40px; border-top: 1px solid var(--line); display: flex; gap: 18px; flex-wrap: wrap; }
+  .note { color: var(--mute); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://github.com/Dhairya-007">Dhairya-007 <span>/ Sponsorships</span></a>
+    <a class="btn" href="#contact">Get in touch →</a>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Sponsor the open-source work</div>
+    <h1>Reach developers who build APIs<br>with coding agents</h1>
+    <p class="lede">Placements in the READMEs of a small, growing set of open-source projects: drop-in API style guides for
+      coding agents, a security scanner, and data grids for Flutter and TypeScript. The numbers below are read live from
+      GitHub when this page loads.</p>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>open-source repositories</span></div>
+      <div class="stat"><b id="t-stars">–</b><span>GitHub stars, live</span></div>
+      <div class="stat"><b id="t-forks">–</b><span>GitHub forks, live</span></div>
+      <div class="stat"><b>124</b><span>sourced API.md styles</span></div>
+      <div class="stat"><b>175</b><span>upstream PRs merged by the maintainer</span></div>
+    </div>
+  </section>
+
+  <h2>Open-source GitHub repositories</h2>
+  <p class="sub">Sponsorship is a placement in the README. Pick one repository or bundle several.</p>
+  <div class="cards">
+    <article class="card" data-repo="awesome-api-md">
+      <h3><a href="https://github.com/Dhairya-007/awesome-api-md">awesome-api-md</a><span class="pill">flagship</span></h3>
+      <p>124 drop-in API.md files that make a coding agent design APIs like Stripe, GitHub, Kubernetes or MCP. Every rule cites its source.</p>
+      <div class="label">Audience</div>
+      <ul><li>Backend and platform engineers designing APIs</li><li>Developers working with Claude Code, Cursor and other agents</li><li>API tooling, gateway and developer-experience teams</li></ul>
+      <div class="label">Placements</div>
+      <ul><li>Logo and link in the README sponsor block, above the collection</li><li>A labelled "Sponsored" line in the category that fits your product</li><li>Mention in release notes while the placement runs</li></ul>
+      <div class="metrics"><div><b data-k="stars">–</b> <span>stars</span></div><div><b data-k="forks">–</b> <span>forks</span></div></div>
+    </article>
+    <article class="card" data-repo="opensast">
+      <h3><a href="https://github.com/Dhairya-007/opensast">OpenSAST</a></h3>
+      <p>Automated SAST on SonarQube Community Edition: merges Semgrep, gitleaks and Trivy findings into one deduplicated dashboard.</p>
+      <div class="label">Audience</div>
+      <ul><li>Application-security and DevSecOps engineers</li><li>Teams running self-hosted SonarQube</li></ul>
+      <div class="label">Placements</div>
+      <ul><li>Logo and link in the README sponsor section</li><li>Mention in release notes while the placement runs</li></ul>
+      <div class="metrics"><div><b data-k="stars">–</b> <span>stars</span></div><div><b data-k="forks">–</b> <span>forks</span></div></div>
+    </article>
+    <article class="card" data-repo="lattice">
+      <h3><a href="https://github.com/Dhairya-007/lattice">lattice</a></h3>
+      <p>Open-source data grid for Flutter: sorting, filtering, grouping, aggregation, frozen columns, virtualization and editing.</p>
+      <div class="label">Audience</div>
+      <ul><li>Flutter developers building data-heavy apps</li><li>Teams replacing licensed grid components</li></ul>
+      <div class="label">Placements</div>
+      <ul><li>Logo and link in the README sponsor section</li></ul>
+      <div class="metrics"><div><b data-k="stars">–</b> <span>stars</span></div><div><b data-k="forks">–</b> <span>forks</span></div></div>
+    </article>
+    <article class="card" data-repo="datagrid-core">
+      <h3><a href="https://github.com/Dhairya-007/datagrid-core">datagrid-core</a></h3>
+      <p>Headless data grid engine for TypeScript: sorting, filtering, grouping with aggregates, tree rows and virtualization.</p>
+      <div class="label">Audience</div>
+      <ul><li>Frontend engineers building tables in React, Vue or Svelte</li></ul>
+      <div class="label">Placements</div>
+      <ul><li>Logo and link in the README sponsor section</li><li>Logo on the project's demo site</li></ul>
+      <div class="metrics"><div><b data-k="stars">–</b> <span>stars</span></div><div><b data-k="forks">–</b> <span>forks</span></div></div>
+    </article>
+  </div>
+
+  <h2>How placements work</h2>
+  <div class="policy" style="margin-top:20px">
+    <div><b>Always labelled</b>Every placement says "Sponsored". Nothing is disguised as a recommendation.</div>
+    <div><b>Content stays independent</b>A sponsor never changes what a rule, a source or a "do not copy" note says.</div>
+    <div><b>Relevant products only</b>Developer tools that fit the audience above. Anything else is declined.</div>
+    <div><b>Monthly, cancel anytime</b>Placements run month to month and are removed when they end.</div>
+  </div>
+
+  <section class="contact" id="contact">
+    <div>
+      <h2>Get in touch</h2>
+      <p>Tell us about your product, the repositories you're interested in and a rough monthly budget. Inquiries are opened as a
+        GitHub issue, which is public, so leave out anything confidential.</p>
+    </div>
+    <a class="btn" href="https://github.com/Dhairya-007/awesome-api-md/issues/new?template=sponsorship.yml">Open a sponsorship inquiry →</a>
+  </section>
+
+  <footer>
+    <span>Dhairya-007 / Sponsorships</span>
+    <a href="https://github.com/Dhairya-007">github.com/Dhairya-007</a>
+    <a href="https://github.com/Dhairya-007/awesome-api-md">awesome-api-md</a>
+  </footer>
+</div>
+<script>
+  // Live numbers from the public GitHub API; the dashes stay if it is unreachable or rate-limited.
+  (async () => {
+    let stars = 0, forks = 0, ok = 0;
+    for (const card of document.querySelectorAll('[data-repo]')) {
+      try {
+        const r = await fetch('https://api.github.com/repos/Dhairya-007/' + card.dataset.repo);
+        if (!r.ok) continue;
+        const j = await r.json();
+        for (const [k, n] of [['stars', j.stargazers_count], ['forks', j.forks_count]]) {
+          const b = card.querySelector('[data-k=' + k + ']');
+          b.textContent = n.toLocaleString();
+          b.nextElementSibling.textContent = n === 1 ? k.slice(0, -1) : k;
+        }
+        stars += j.stargazers_count; forks += j.forks_count; ok++;
+      } catch (e) { /* keep the dash */ }
+    }
+    if (ok) {
+      document.getElementById('t-stars').textContent = stars.toLocaleString();
+      document.getElementById('t-forks').textContent = forks.toLocaleString();
+    }
+  })();
+</script>
+</body>
+</html>
