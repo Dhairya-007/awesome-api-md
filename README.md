@@ -111,7 +111,7 @@ repos:
 <tr>
 <td align="center" width="100%">
 
-<h4>💜 Sponsor this project: put your developer tool in front of the engineers designing APIs with coding agents.</h4>
+<h4>💜 Sponsor this project. Your developer tool goes in front of the engineers designing APIs with coding agents, and your sponsorship funds the work.</h4>
 
 <sub>Placements are labelled "Sponsored" and never change what a rule says.</sub>
 
