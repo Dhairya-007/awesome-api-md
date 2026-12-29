@@ -111,13 +111,13 @@ repos:
 <tr>
 <td align="center" width="100%">
 
-<h4>👉 Feature your developer tool alongside the engineers designing APIs with coding agents.</h4>
+<h4>💜 Sponsor this project: put your developer tool in front of the engineers designing APIs with coding agents.</h4>
 
 <sub>Placements are labelled "Sponsored" and never change what a rule says.</sub>
 
 <br />
 
-<a href="https://dhairya-007.github.io/awesome-api-md/sponsors/"><img src="https://img.shields.io/badge/📩_Become_a_Sponsor-See_placements-8b74ff?style=for-the-badge&logoColor=white" alt="Become a Sponsor" /></a>
+<a href="https://dhairya-007.github.io/awesome-api-md/sponsors/"><img src="https://img.shields.io/badge/💜_Sponsor_this_project-See_placements-8b74ff?style=for-the-badge&logoColor=white" alt="Sponsor this project" /></a>
 
 </td>
 </tr>
