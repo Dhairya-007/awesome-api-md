@@ -164,7 +164,7 @@ Workspaces of user-shaped data: blocks, boards, tables and files.
 - [**Confluence Cloud v2**](apis/atlassian-confluence/API.md) - `Link` cursors, kebab-case `include-*` flags, versioned pages, trash then purge. *Reach for it:* versioned documents with drafts and trash.
 - [**Asana**](apis/asana/API.md) - `data` envelopes, `opt_fields` graph paths, `Asana-Enable` per-feature deprecations. *Reach for it:* rolling out breaking changes per feature.
 - [**Trello**](apis/trello/API.md) - Nested resources by path or query, `actions` log, time-ID paging. *Reach for it:* containment trees loaded in one request.
-- [**monday.com**](apis/monday/API.md) - Quarterly `API-Version` train, complexity budget, idempotent GraphQL mutations. *Reach for it:* graphQL on a fixed quarterly release cycle.
+- [**monday.com**](apis/monday/API.md) - Quarterly `API-Version` train, complexity budget, idempotent GraphQL mutations. *Reach for it:* GraphQL on a fixed quarterly release cycle.
 - [**Airtable**](apis/airtable/API.md) - Names or IDs everywhere, merge-field upsert, ping-then-pull webhooks. *Reach for it:* user-defined tables that customers rename.
 - [**Figma**](apis/figma/API.md) - Document trees by node ID; partial-failure maps; seat-aware limits. *Reach for it:* huge documents read and rendered in slices.
 - [**Box**](apis/box/API.md) - Etag preconditions, chosen representations, as-user impersonation. *Reach for it:* collaborative documents where lost updates matter.
