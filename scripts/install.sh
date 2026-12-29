@@ -15,9 +15,20 @@ set -euo pipefail
 
 REPO='Dhairya-007/awesome-api-md'
 RAW="https://raw.githubusercontent.com/$REPO/main"
-STYLES=(aws-sigv4 cloudflare discord github google-aip graphql grpc jsonapi
-        kubernetes microsoft-azure openai rfc9111 rfc9457 shopify slack sse
-        standard-webhooks stripe twilio zalando)
+STYLES=(adyen airtable algolia anthropic asana asyncapi atlassian-confluence
+        auth0 aws-sigv4 bigcommerce bitbucket box braintree chargebee
+        checkout-com cloudevents cloudflare cohere coinbase commercetools
+        contentful datadog digitalocean discord dropbox elasticsearch fastly
+        figma github gitlab gocardless google-aip graphql grpc hal
+        hashicorp-vault heroku hetzner hubspot intercom jira json-merge-patch
+        json-patch jsonapi klarna kubernetes lemon-squeezy linear linode
+        mailgun mapbox marqeta microsoft-azure mistral mollie monday
+        mongodb-atlas netlify notion oauth2 oci-distribution odata okta
+        openai openid-connect paddle pagerduty paypal plaid postmark razorpay
+        recurly rfc6585 rfc8288 rfc9111 rfc9457 salesforce sendgrid sentry
+        shopify slack spotify square sse standard-webhooks stripe supabase
+        telegram-bot terraform-cloud trello twilio twitch vercel vonage wise
+        woocommerce youtube-data zalando zendesk zoom)
 
 die() { printf 'error: %s\n' "$1" >&2; exit 1; }
 

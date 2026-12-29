@@ -1,27 +1,49 @@
-# awesome-api-md
-
-**20 drop-in `API.md` files that make your coding agent design APIs like
-Stripe, GitHub, Kubernetes or gRPC — instead of generic CRUD.**
-
 <p align="center">
-  <img src=".github/social-preview.png" alt="awesome-api-md: 20 API.md files that stop your coding agent inventing REST conventions. Every rule cites its source; the ones no doc covers were measured against the live API." width="860">
+  <img src=".github/social-preview.png" alt="awesome-api-md: 100 API.md files that stop your coding agent inventing REST conventions. Every rule cites its source." width="860">
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/last%20verified-2026--12--25-2ea44f?style=flat-square" alt="Last verified 2026-12-25">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC0-blue?style=flat-square" alt="License: CC0"></a>
-  <a href="VERIFICATION.md"><img src="https://img.shields.io/badge/claims-sourced%20%2B%20measured-7b5cff?style=flat-square" alt="Claims sourced and measured"></a>
-</p>
+<div align="center">
 
-Ask an agent to "add a REST endpoint" and you get `POST /createUser`, a 200 with
-`{"success": false}`, offset pagination, and an error body invented on the
-spot. Not because the model is bad at APIs, but because nothing in the repo told
-it which conventions this project follows.
+<strong>100 drop-in <code>API.md</code> files that make your coding agent design APIs like Stripe, GitHub, Kubernetes or gRPC, instead of generic CRUD.</strong>
 
-An `API.md` tells it. One file, committed next to your code, that says how your
-API names things, paginates, versions, and fails.
+<br />
+<br />
 
----
+![API.md count](https://img.shields.io/badge/API.md%20count-100-10b981?style=flat-square)
+![Categories](https://img.shields.io/badge/categories-12-6366f1?style=flat-square)
+[![Last verified](https://img.shields.io/badge/last%20verified-2026--12--29-2ea44f?style=flat-square)](VERIFICATION.md)
+[![Claims sourced](https://img.shields.io/badge/claims-sourced%20%2B%20measured-7b5cff?style=flat-square)](CONTRIBUTING.md)
+[![License: CC0](https://img.shields.io/badge/license-CC0-blue?style=flat-square)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/Dhairya-007/awesome-api-md?label=last%20update&style=flat-square)](https://github.com/Dhairya-007/awesome-api-md/commits/main)
+
+</div>
+
+# Awesome API.md
+
+Copy an `API.md` into your project, tell your coding agent "add an endpoint", and get an API that follows a real house
+style: the naming, IDs, pagination, versioning, idempotency and errors of an API people already trust.
+
+Ask an agent to "add a REST endpoint" with nothing to go on and you get `POST /createUser`, a 200 with
+`{"success": false}`, offset pagination, and an error body invented on the spot. Not because the model is bad at
+APIs, but because nothing in the repo told it which conventions this project follows. An `API.md` tells it.
+
+**Every rule cites the page it came from.** Where the docs were silent, the answer came from asking the live API, and
+the scripts and raw output are in [VERIFICATION.md](VERIFICATION.md).
+
+## What is API.md?
+
+`API.md` is a plain-text API style guide that coding agents read before they design an endpoint. It's just a markdown
+file. No OpenAPI generator, no plugin, no SDK. Drop it next to your code and any agent knows how your API names things,
+paginates, versions and fails.
+
+| File | Who reads it | What it defines |
+|------|-------------|-----------------|
+| `AGENTS.md` | Coding agents | How to build the project |
+| `DESIGN.md` | Design agents | How the project should look |
+| **`API.md`** | **Coding agents** | **How the project's API should behave** |
+
+**This repo provides 100 ready-to-use `API.md` files**, each built from the provider's own documentation or the
+specification itself, with the compatibility scars called out rather than copied.
 
 ## Use it
 
@@ -40,7 +62,7 @@ added a pointer to AGENTS.md
 
 `--errors` and `--caching` append the RFC 9457 and RFC 9111 rules, because most
 projects want a house style *plus* a standard error body and sane caching.
-`--list` shows the twenty styles, `--output` writes elsewhere, and nothing is
+`--list` shows all 100 styles, `--output` writes elsewhere, and nothing is
 overwritten without asking.
 
 **Or just take the file**, if you'd rather not run a script:
@@ -57,7 +79,7 @@ refused refund — because the file said so.
 
 ## Keep it honest in CI
 
-The twenty rules are also a check. Add it to a workflow and every pull request
+The reviewer's twenty rules are also a check. Add it to a workflow and every pull request
 that touches your spec gets a summary table, each finding linked to the rule it
 came from:
 
@@ -83,63 +105,188 @@ repos:
 
 ---
 
-## The files
+## Collection
 
 Start here if you want one file and no particular accent:
 
-| File | What it is |
-|---|---|
-| **[UNIVERSAL.md](UNIVERSAL.md)** | What they all agree on, plus an honest account of the six places they split |
+- [**UNIVERSAL.md**](UNIVERSAL.md) - What they all agree on, plus an honest account of the six places they split.
 
-**House styles** — how a real API actually behaves, with the compatibility scars
-called out:
+### 💳 Payments & Commerce
 
-| File | Style in one line | Reach for it when |
-|---|---|---|
-| **[Stripe](apis/stripe/API.md)** | Flat typed objects, idempotent writes, versions pinned per account | Money, or anything that must not happen twice |
-| **[GitHub](apis/github/API.md)** | Nested nouns, date-header versioning, `Link` pagination, loud rate limits | Read-heavy public APIs with integrators you don't control |
-| **[Twilio](apis/twilio/API.md)** | Prefixed SIDs, numeric error dictionary, webhook-completed work | Asynchronous real-world work: messages, calls, jobs |
-| **[Slack](apis/slack/API.md)** | RPC methods under one path, an `ok` envelope, tiered rate limits | Operations that are verbs and refuse to become nouns |
-| **[Shopify](apis/shopify/API.md)** | A version per quarter, requests that fall forward, cost-based limits | Platforms other people build businesses on |
-| **[Cloudflare](apis/cloudflare/API.md)** | `{success, errors, messages, result}` — with correct status codes, not instead of them | A uniform response shape, somewhere to put warnings |
-| **[Discord](apis/discord/API.md)** | Snowflake IDs, rate limits bucketed per route and resource | Many third-party clients that must self-regulate |
-| **[OpenAI](apis/openai/API.md)** | `stream: true`, typed stream events, cost counted in tokens | Expensive variable work whose partial output is useful |
+Money moves, so writes are idempotent and every state is explicit.
 
-**Organisation guidelines** — numbered, enforceable rules written to make many
-teams' APIs look like one:
+- [**Stripe**](apis/stripe/API.md) - Flat typed objects, idempotent writes, versions pinned per account. *Reach for it:* money, or anything that must not happen twice.
+- [**Shopify**](apis/shopify/API.md) - A version per quarter, requests that fall forward, cost-based limits. *Reach for it:* platforms other people build businesses on.
+- [**Adyen**](apis/adyen/API.md) - Versioned paths, pspReference everywhere, resultCode steps, transient-error retry header. *Reach for it:* payments decided elsewhere, finished by webhook.
+- [**PayPal**](apis/paypal/API.md) - State-dependent HATEOAS links, UPPER_SNAKE errors with debug_id. *Reach for it:* state machines whose next steps vary.
+- [**Square**](apis/square/API.md) - POST search queries, body idempotency keys, version-checked updates. *Reach for it:* POS catalogs edited from many devices.
+- [**Braintree**](apis/braintree/API.md) - GraphQL with date version header, apiRequestKey idempotency, error classes. *Reach for it:* payments over GraphQL.
+- [**Checkout.com**](apis/checkout-com/API.md) - Per-merchant hosts, banded five-digit response codes, coded error lists. *Reach for it:* separating request errors from bank declines.
+- [**Klarna**](apis/klarna/API.md) - Session-token-order handshake, open vs closed enums, owner-suffixed IDs. *Reach for it:* purchases split across browser and server.
+- [**Mollie**](apis/mollie/API.md) - HAL links with types, ID-only webhooks, IETF RateLimit headers. *Reach for it:* small readable payments API with hypermedia.
+- [**Razorpay**](apis/razorpay/API.md) - Server-created orders, client completion verified by HMAC signature. *Reach for it:* payments completed in clients you don't control.
+- [**GoCardless**](apis/gocardless/API.md) - Version header, resource-name envelopes, errors typed by who acts. *Reach for it:* slow scheme-driven payments like direct debit.
+- [**Plaid**](apis/plaid/API.md) - RPC-style POST calls, token exchange, delta sync cursors. *Reach for it:* brokering access to third-party user data.
+- [**Wise**](apis/wise/API.md) - Quarterly path versions, quote-then-commit, server-described form requirements. *Reach for it:* priced, regulated, route-dependent money movement.
+- [**Coinbase Exchange**](apis/coinbase/API.md) - Signed CB-ACCESS headers, decimal strings, cursor headers. *Reach for it:* signed, latency-sensitive trading APIs.
+- [**Marqeta**](apis/marqeta/API.md) - Client-chosen tokens as IDs and idempotency keys, per-program hosts. *Reach for it:* platform infrastructure customers build products on.
+- [**Chargebee**](apis/chargebee/API.md) - POST for writes, bundled list entries, resource_version-ordered webhooks. *Reach for it:* subscription billing synced via unreliable webhooks.
+- [**Recurly**](apis/recurly/API.md) - Accept-header media-type versioning, natural-key path prefixes, HEAD counts. *Reach for it:* strict versioning and lookups by caller keys.
+- [**Paddle**](apis/paddle/API.md) - {data, meta} envelope, sortable prefixed IDs, archive not delete. *Reach for it:* regular JSON API with record retention.
+- [**Lemon Squeezy**](apis/lemon-squeezy/API.md) - JSON:API commerce, cents plus formatted strings, test_mode everywhere (service shuts down 31 March 2027; kept as a style reference). *Reach for it:* lightweight storefront and subscription APIs.
+- [**BigCommerce**](apis/bigcommerce/API.md) - Store-scoped v3 paths, colon filter operators, sparse fieldsets. *Reach for it:* multi-tenant catalogs pulled by integrators.
+- [**WooCommerce**](apis/woocommerce/API.md) - Namespaced self-describing routes, create/update/delete batches, header-described webhooks. *Reach for it:* APIs shipped inside self-hosted plugins.
+- [**commercetools**](apis/commercetools/API.md) - Versioned update-action lists, key addressing, predicate queries. *Reach for it:* large documents edited concurrently.
 
-| File | Style in one line | Reach for it when |
-|---|---|---|
-| **[Google AIP](apis/google-aip/API.md)** | Resources plus five standard methods; `name` *is* the path | Many services that must look like one product, generated clients |
-| **[Zalando](apis/zalando/API.md)** | Numbered MUST/SHOULD rules, `snake_case`, no URL versioning | Rules a linter can check and a reviewer can cite |
-| **[Microsoft Azure](apis/microsoft-azure/API.md)** | `202` plus a polled status monitor, required `api-version`, idempotent `POST` | Operations that routinely outlive a request |
-| **[Kubernetes](apis/kubernetes/API.md)** | `spec` you write, `status` the system writes, reconciled not replayed | Anything where "did it work?" honestly answers "not yet" |
+### 🛠️ Developer Platforms & DevOps
 
-**Specifications** — implement one and generic tooling already understands you:
+APIs that developers script against all day.
 
-| File | Style in one line | Reach for it when |
-|---|---|---|
-| **[RFC 9457](apis/rfc9457/API.md)** | The IETF standard error body: `application/problem+json` | Errors, in any style here. Don't design your own |
-| **[RFC 9111](apis/rfc9111/API.md)** | HTTP caching: freshness, validation, `Vary`, invalidation | Always. Anything sits between you and your clients |
-| **[JSON:API](apis/jsonapi/API.md)** | `application/vnd.api+json`: relationships, `included`, sparse fieldsets | Data that is a graph the client has to traverse |
-| **[Server-Sent Events](apis/sse/API.md)** | `text/event-stream`, blank-line framing, free reconnection | Results that arrive in pieces, one direction only |
-| **[Standard Webhooks](apis/standard-webhooks/API.md)** | Signed `webhook-id` / `-timestamp` / `-signature` deliveries | Events you push to endpoints you don't control |
+- [**GitHub**](apis/github/API.md) - Nested nouns, date-header versioning, `Link` pagination, loud rate limits. *Reach for it:* read-heavy public APIs with integrators you don't control.
+- [**GitLab**](apis/gitlab/API.md) - `iid` beside `id`, URL-encoded namespace paths, paging in `x-` headers. *Reach for it:* self-hosted APIs with namespaced, per-project numbering.
+- [**Bitbucket Cloud**](apis/bitbucket/API.md) - `fields=+/-` partial responses, `q=` filter grammar, braced UUIDs. *Reach for it:* large graph objects needing caller-chosen slices.
+- [**Vercel**](apis/vercel/API.md) - Per-endpoint versions, `teamId` scoping, SHA-addressed file uploads. *Reach for it:* versioning endpoints independently, deduplicated uploads.
+- [**Netlify**](apis/netlify/API.md) - Path-to-SHA manifest answered by `required`, sites addressable by domain. *Reach for it:* atomic deploys that upload only changed files.
+- [**Heroku Platform**](apis/heroku/API.md) - Media-type version, per-resource stability levels, `Range` header paging. *Reach for it:* schema-first APIs with explicit deprecation notice.
+- [**Sentry**](apis/sentry/API.md) - `/api/0/`, `Link` cursors with `results=`, scopes by verb. *Reach for it:* polling clients and self-hosted deployments.
+- [**Datadog**](apis/datadog/API.md) - Regional hosts, write key versus read key, `202` compressed intake. *Reach for it:* telemetry intake plus configuration, many regions.
+- [**PagerDuty**](apis/pagerduty/API.md) - Five-field references, `include[]`, separate events API with `dedup_key`. *Reach for it:* high-volume machine events beside human CRUD.
 
-**Non-HTTP** — different transport, same design questions:
+### 🗂️ Productivity & Collaboration
 
-| File | Style in one line | Reach for it when |
-|---|---|---|
-| **[GraphQL](apis/graphql/API.md)** | One endpoint, a typed schema, cursor connections, no versioning | Clients need different shapes of the same data |
-| **[gRPC](apis/grpc/API.md)** | Four RPC kinds, propagating deadlines, a 17-value status enum | Services calling services, at volume, inside your own system |
-| **[AWS SigV4](apis/aws-sigv4/API.md)** | Per-request signatures over a canonicalised request | A stolen credential must not be replayable |
+Workspaces of user-shaped data: blocks, boards, tables and files.
 
-Every file has the same four parts: **rules** an agent can follow, the five
-**recognisable markers** of the style, a **do not copy** section, and
-**sources**.
+- [**Slack**](apis/slack/API.md) - RPC methods under one path, an `ok` envelope, tiered rate limits. *Reach for it:* operations that are verbs and refuse to become nouns.
+- [**Discord**](apis/discord/API.md) - Snowflake IDs, rate limits bucketed per route and resource. *Reach for it:* many third-party clients that must self-regulate.
+- [**Notion**](apis/notion/API.md) - Required `Notion-Version` date header, self-naming `type` discriminator, retry guidance. *Reach for it:* typed block trees with per-object sharing.
+- [**Linear**](apis/linear/API.md) - Public in-house GraphQL, typed filters, relative dates, complexity headers. *Reach for it:* public GraphQL with one filter language.
+- [**Jira Cloud**](apis/jira/API.md) - `issueIdOrKey`, `customfield_NNNNN`, `update` set/add/remove operations. *Reach for it:* customer-defined fields and human record keys.
+- [**Confluence Cloud v2**](apis/atlassian-confluence/API.md) - `Link` cursors, kebab-case `include-*` flags, versioned pages, trash then purge. *Reach for it:* versioned documents with drafts and trash.
+- [**Asana**](apis/asana/API.md) - `data` envelopes, `opt_fields` graph paths, `Asana-Enable` per-feature deprecations. *Reach for it:* rolling out breaking changes per feature.
+- [**Trello**](apis/trello/API.md) - Nested resources by path or query, `actions` log, time-ID paging. *Reach for it:* containment trees loaded in one request.
+- [**monday.com**](apis/monday/API.md) - Quarterly `API-Version` train, complexity budget, idempotent GraphQL mutations. *Reach for it:* graphQL on a fixed quarterly release cycle.
+- [**Airtable**](apis/airtable/API.md) - Names or IDs everywhere, merge-field upsert, ping-then-pull webhooks. *Reach for it:* user-defined tables that customers rename.
+- [**Figma**](apis/figma/API.md) - Document trees by node ID; partial-failure maps; seat-aware limits. *Reach for it:* huge documents read and rendered in slices.
+- [**Box**](apis/box/API.md) - Etag preconditions, chosen representations, as-user impersonation. *Reach for it:* collaborative documents where lost updates matter.
+- [**Dropbox**](apis/dropbox/API.md) - Tagged unions, 409 endpoint errors, cursors as sync bookmarks. *Reach for it:* IDL-generated SDKs and client sync.
 
-Several are designed to be combined. RFC 9457 replaces the error body of any
-style; RFC 9111 governs caching for all of them; Standard Webhooks covers the
-outbound half; SSE supplies the wire format OpenAI's streaming relies on.
+### 🤝 CRM & Customer Support
+
+Customer-defined objects, bulk jobs and per-tenant hosts.
+
+- [**Salesforce REST**](apis/salesforce/API.md) - `v68.0` path, three-year support policy, composite `@{ref}` requests. *Reach for it:* long-lived integrations on an extensible platform.
+- [**HubSpot CRM**](apis/hubspot/API.md) - Generic object API by `objectTypeId`, `/batch/*`, `idProperty` upsert. *Reach for it:* many uniform object types with batch writes.
+- [**Zendesk**](apis/zendesk/API.md) - Resource-name wrappers, `page[after]` cursors, `job_status` bulk jobs. *Reach for it:* per-tenant subdomains with concurrent record edits.
+- [**Intercom**](apis/intercom/API.md) - Per-app version overridable by header, `error.list`, 10-second windows. *Reach for it:* marketplace apps pinning and testing versions.
+
+### 📨 Messaging & Communications
+
+Requests that start real-world work and webhooks that finish it.
+
+- [**Twilio**](apis/twilio/API.md) - Prefixed SIDs, numeric error dictionary, webhook-completed work. *Reach for it:* asynchronous real-world work: messages, calls, jobs.
+- [**Vonage**](apis/vonage/API.md) - Webhooks answered with JSON programs; JWT-signed apps and callbacks. *Reach for it:* steering live sessions from customer servers.
+- [**SendGrid**](apis/sendgrid/API.md) - One send, many personalizations; signed, deduplicated event batches. *Reach for it:* fan-out sends with per-recipient outcomes.
+- [**Mailgun**](apis/mailgun/API.md) - Prefixed form fields, domain in path, refusable webhooks. *Reach for it:* thin scriptable fronts over rich protocols.
+- [**Postmark**](apis/postmark/API.md) - ErrorCode on every response, two token tiers, message streams. *Reach for it:* small, single-purpose developer APIs.
+- [**Telegram Bot API**](apis/telegram-bot/API.md) - One ok/result envelope; offset-acknowledged update stream. *Reach for it:* event-stream APIs for SDK-less hobbyist clients.
+- [**Zoom**](apis/zoom/API.md) - Rate limits by weight class; challenge-validated webhook URLs. *Reach for it:* endpoints with wildly different costs.
+
+### 🎬 Media, Content & Search
+
+Read-heavy catalogues, quotas and content graphs.
+
+- [**Spotify Web API**](apis/spotify/API.md) - Three-form IDs, self-linking pages, market-aware catalogue responses. *Reach for it:* read-heavy catalogues with regional availability.
+- [**YouTube Data API**](apis/youtube-data/API.md) - Required parts, per-method quota pricing, resumable uploads. *Reach for it:* wide resources budgeted by cost.
+- [**Twitch**](apis/twitch/API.md) - Versioned, metered event subscriptions; always-a-list responses. *Reach for it:* selective subscriptions to high-volume live events.
+- [**Contentful**](apis/contentful/API.md) - sys on everything, side-loaded links, delta sync with tombstones. *Reach for it:* CDN-served content graphs with separate editors.
+- [**Algolia**](apis/algolia/API.md) - Offline-derived restricted keys, async taskIDs, client failover. *Reach for it:* latency-critical reads called from browsers.
+- [**Mapbox**](apis/mapbox/API.md) - Prefixed public/secret tokens, per-API path versions, lon,lat. *Reach for it:* browser-embedded tokens and URL-sized inputs.
+
+### 🤖 AI & LLM
+
+Expensive, variable work: streaming, models and versions that move fast.
+
+- [**OpenAI**](apis/openai/API.md) - `stream: true`, typed stream events, cost counted in tokens. *Reach for it:* expensive variable work whose partial output is useful.
+- [**Anthropic**](apis/anthropic/API.md) - Date-pinned version header plus dated opt-in beta flags. *Reach for it:* fast-moving APIs with streamed typed output.
+- [**Mistral AI**](apis/mistral/API.md) - Versioned model IDs, alias rules, retire-or-reroute policy. *Reach for it:* serving engines you replace on a schedule.
+- [**Cohere**](apis/cohere/API.md) - Purpose-declared inputs, index-pointing results, billing receipts. *Reach for it:* composable retrieval and RAG primitives.
+
+### ☁️ Cloud & Infrastructure
+
+Control planes for slow, asynchronous, reconciled operations.
+
+- [**Cloudflare**](apis/cloudflare/API.md) - `{success, errors, messages, result}` — with correct status codes, not instead of them. *Reach for it:* A uniform response shape, somewhere to put warnings.
+- [**Microsoft Azure**](apis/microsoft-azure/API.md) - `202` plus a polled status monitor, required `api-version`, idempotent `POST`. *Reach for it:* operations that routinely outlive a request.
+- [**Kubernetes**](apis/kubernetes/API.md) - `spec` you write, `status` the system writes, reconciled not replayed. *Reach for it:* anything where "did it work?" honestly answers "not yet".
+- [**DigitalOcean**](apis/digitalocean/API.md) - Resource-named roots, slugs, and pollable action objects for slow work. *Reach for it:* developer cloud APIs with async infrastructure operations.
+- [**Linode**](apis/linode/API.md) - JSON filter header, uniform page envelope, account-wide event feed. *Reach for it:* rich ad hoc filtering across many collections.
+- [**Hetzner Cloud**](apis/hetzner/API.md) - Every write returns an Action; labels with selector queries. *Reach for it:* async infrastructure APIs driven by Terraform and scripts.
+- [**Fastly**](apis/fastly/API.md) - Immutable config versions to clone/activate; purge by surrogate key. *Reach for it:* configuring production systems needing instant rollback.
+- [**HCP Terraform**](apis/terraform-cloud/API.md) - JSON:API runs as state machines with actions and permissions flags. *Reach for it:* multi-step jobs with human approval gates.
+- [**HashiCorp Vault**](apis/hashicorp-vault/API.md) - Path-mounted engines, leased secrets, policies on paths and verbs. *Reach for it:* issuing expiring, revocable credentials and secrets.
+- [**OCI Distribution**](apis/oci-distribution/API.md) - Digest-addressed blobs, mutable tags, resumable chunked upload sessions. *Reach for it:* storing large immutable artefacts, or building registries.
+- [**Elasticsearch**](apis/elasticsearch/API.md) - Underscore system endpoints, query DSL bodies, filter_path everywhere. *Reach for it:* search and analytics query engine APIs.
+- [**MongoDB Atlas**](apis/mongodb-atlas/API.md) - Per-resource date versions in Accept header, published sunset lifecycle. *Reach for it:* large control planes evolving at different speeds.
+- [**Supabase / PostgREST**](apis/supabase/API.md) - API generated from Postgres schema, secured by row-level security. *Reach for it:* table-centric apps with SQL-defined authorization.
+
+### 🔐 Identity & Security
+
+Who is calling, and proving it.
+
+- [**OAuth 2.0**](apis/oauth2/API.md) - Code plus PKCE, flat token responses, bearer tokens, 2025 BCP rules. *Reach for it:* delegated third-party access to user data.
+- [**OpenID Connect**](apis/openid-connect/API.md) - OAuth plus signed ID Token, iss+sub identity, discovery document. *Reach for it:* login and SSO that must identify users.
+- [**Auth0 Management**](apis/auth0/API.md) - Provider-qualified user IDs, two metadata buckets, Lucene user search. *Reach for it:* identity admin planes with narrowly scoped machine tokens.
+- [**Okta Management**](apis/okta/API.md) - Status-guarded lifecycle verbs, HAL links, E0000 error codes. *Reach for it:* objects moving through governed lifecycle states.
+- [**AWS SigV4**](apis/aws-sigv4/API.md) - Per-request signatures over a canonicalised request. *Reach for it:* A stolen credential must not be replayable.
+
+### 📏 Organisation Guidelines
+
+Numbered rules written to make many teams look like one.
+
+- [**Google AIP**](apis/google-aip/API.md) - Resources plus five standard methods; `name` *is* the path. *Reach for it:* many services that must look like one product, generated clients.
+- [**Zalando**](apis/zalando/API.md) - Numbered MUST/SHOULD rules, `snake_case`, no URL versioning. *Reach for it:* rules a linter can check and a reviewer can cite.
+
+### 📜 Specifications & RFCs
+
+Implement one and generic tooling already understands you.
+
+- [**RFC 9457**](apis/rfc9457/API.md) - The IETF standard error body: `application/problem+json`. *Reach for it:* errors, in any style here. Don't design your own.
+- [**RFC 9111**](apis/rfc9111/API.md) - HTTP caching: freshness, validation, `Vary`, invalidation. *Reach for it:* always. Anything sits between you and your clients.
+- [**RFC 6585 + RateLimit**](apis/rfc6585/API.md) - Precise 428/429/431 plus IETF RateLimit and RateLimit-Policy headers. *Reach for it:* throttling and conditional writes clients understand.
+- [**RFC 8288 Web Linking**](apis/rfc8288/API.md) - Typed Link headers with registered or URI relation types. *Reach for it:* paging and metadata links independent of body format.
+- [**RFC 6902 JSON Patch**](apis/json-patch/API.md) - Ordered op/path operations on JSON Pointers, applied atomically. *Reach for it:* partial updates needing array edits or guards.
+- [**RFC 7396 JSON Merge Patch**](apis/json-merge-patch/API.md) - Send changed fields, null deletes, arrays replaced whole. *Reach for it:* simple partial updates on object-shaped resources.
+- [**JSON:API**](apis/jsonapi/API.md) - `application/vnd.api+json`: relationships, `included`, sparse fieldsets. *Reach for it:* data that is a graph the client has to traverse.
+- [**HAL**](apis/hal/API.md) - _links and _embedded by relation, curies, in-band deprecation. *Reach for it:* minimal hypermedia with generic client libraries.
+- [**OData v4.01**](apis/odata/API.md) - $filter/$select/$expand query language, key predicates, $metadata document. *Reach for it:* generic querying by BI and low-code tools.
+- [**Server-Sent Events**](apis/sse/API.md) - `text/event-stream`, blank-line framing, free reconnection. *Reach for it:* results that arrive in pieces, one direction only.
+- [**Standard Webhooks**](apis/standard-webhooks/API.md) - Signed `webhook-id` / `-timestamp` / `-signature` deliveries. *Reach for it:* events you push to endpoints you don't control.
+- [**CloudEvents**](apis/cloudevents/API.md) - Four required attributes around opaque data, ce- headers or JSON. *Reach for it:* events crossing brokers, routers and team boundaries.
+- [**AsyncAPI 3**](apis/asyncapi/API.md) - Channels separate from send/receive operations, per-protocol bindings. *Reach for it:* describing message-driven and broker APIs.
+
+### 🔌 Non-HTTP
+
+A different transport, the same design questions.
+
+- [**GraphQL**](apis/graphql/API.md) - One endpoint, a typed schema, cursor connections, no versioning. *Reach for it:* clients need different shapes of the same data.
+- [**gRPC**](apis/grpc/API.md) - Four RPC kinds, propagating deadlines, a 17-value status enum. *Reach for it:* services calling services, at volume, inside your own system.
+
+---
+
+## What's inside every file
+
+| # | Section | What it captures |
+|---|---------|-----------------|
+| 1 | Front matter | When to pick this style, and when not to |
+| 2 | Identity in one line | The style, recognisable in a sentence |
+| 3 | Rules | Directives an agent can follow, with real field names, headers and status codes |
+| 4 | Recognisable markers | The five things that make an API look like this one |
+| 5 | Do not copy | The backward-compatibility scars, and what to do instead |
+| 6 | Sources | A dated link per page read, and an explicit list of what could not be verified |
+
+Several are designed to be combined. RFC 9457 replaces the error body of any style; RFC 9111 governs caching for all
+of them; Standard Webhooks or CloudEvents cover the outbound half; SSE supplies the wire format streaming APIs rely on.
+The installer's `--errors` and `--caching` flags append the first two for you.
 
 ---
 
@@ -252,11 +399,9 @@ A new `API.md` is welcome if it follows the format and **cites its sources**.
 An unsourced rule will not be merged — the sourcing is the product. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Most wanted: Cloudflare, Atlassian, Zalando's RESTful guidelines, AWS request
-signing, and a gRPC-first file. New rules for the reviewer are welcome too, with a fixture
-that proves they fire. Corrections to anything already here are
-worth more than a new file, especially if you bring a script.
-
+Most wanted: corrections with a script that proves them, a measured answer to anything a file lists under
+"not verified", and new reviewer rules with a fixture that proves they fire. Corrections to anything already
+here are worth more than a new file.
 ## License
 
 [CC0 1.0](LICENSE). Public domain. Copy these into your repo, change them,
