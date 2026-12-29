@@ -15,20 +15,24 @@ set -euo pipefail
 
 REPO='Dhairya-007/awesome-api-md'
 RAW="https://raw.githubusercontent.com/$REPO/main"
-STYLES=(adyen airtable algolia anthropic asana asyncapi atlassian-confluence
-        auth0 aws-sigv4 bigcommerce bitbucket box braintree chargebee
-        checkout-com cloudevents cloudflare cohere coinbase commercetools
-        contentful datadog digitalocean discord dropbox elasticsearch fastly
-        figma github gitlab gocardless google-aip graphql grpc hal
-        hashicorp-vault heroku hetzner hubspot intercom jira json-merge-patch
-        json-patch jsonapi klarna kubernetes lemon-squeezy linear linode
-        mailgun mapbox marqeta microsoft-azure mistral mollie monday
-        mongodb-atlas netlify notion oauth2 oci-distribution odata okta
-        openai openid-connect paddle pagerduty paypal plaid postmark razorpay
-        recurly rfc6585 rfc8288 rfc9111 rfc9457 salesforce sendgrid sentry
-        shopify slack spotify square sse standard-webhooks stripe supabase
-        telegram-bot terraform-cloud trello twilio twitch vercel vonage wise
-        woocommerce youtube-data zalando zendesk zoom)
+STYLES=(a2a adyen airtable algolia amazon-s3 anthropic asana asyncapi
+        atlassian-confluence auth0 aws-sigv4 bigcommerce bitbucket box
+        braintree chargebee checkout-com cloudevents cloudflare cohere
+        coinbase commercetools confluent-kafka-rest contentful databricks
+        datadog digitalocean discord dropbox elasticsearch fastly figma
+        gemini github gitlab gocardless google-aip google-maps graphql grpc
+        hal hashicorp-vault heroku hetzner hubspot hugging-face
+        idempotency-key intercom jira json-merge-patch json-patch json-schema
+        jsonapi klarna kubernetes lemon-squeezy linear linkedin linode
+        mailgun mapbox marqeta mcp meta-graph microsoft-azure microsoft-graph
+        mistral mollie monday mongodb-atlas netlify notion oauth2
+        oci-distribution odata okta openai openapi openid-connect paddle
+        pagerduty paypal pinecone plaid postmark razorpay recurly reddit
+        rfc6585 rfc8288 rfc9110 rfc9111 rfc9421 rfc9457 salesforce scim
+        segment sendgrid sentry shopify slack snowflake spotify square sse
+        standard-webhooks stripe supabase telegram-bot terraform-cloud trello
+        twilio twitch vercel vonage websocket websub wise woocommerce x-api
+        youtube-data zalando zendesk zoom)
 
 die() { printf 'error: %s\n' "$1" >&2; exit 1; }
 
