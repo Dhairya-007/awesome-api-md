@@ -193,7 +193,9 @@ JSON array of `{ message, errorCode, fields }`.
 ## Sources
 
 Salesforce documentation, read 2026-12-29:
-[REST API Developer Guide, version 68.0 (Winter '27), PDF](https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf) —
+REST API Developer Guide, version 68.0 (Winter '27), PDF:
+`https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf`
+(not a live link: some link checkers reject that host's certificate chain) —
 sections read: Headers (Assignment Rule, Call Options, Conditional Request,
 Duplicate Rule, Limit Info, MRU, Query Options, Warning), Status Codes and
 Error Responses, API End-of-Life Policy, Create/Update a Record, Query
