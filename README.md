@@ -105,6 +105,28 @@ repos:
 
 ---
 
+<div align="center">
+
+<table>
+<tr>
+<td align="center" width="100%">
+
+<h4>👉 Feature your developer tool alongside the engineers designing APIs with coding agents.</h4>
+
+<sub>Placements are labelled "Sponsored" and never change what a rule says.</sub>
+
+<br />
+
+<a href="https://dhairya-007.github.io/awesome-api-md/sponsors/"><img src="https://img.shields.io/badge/📩_Become_a_Sponsor-See_placements-8b74ff?style=for-the-badge&logoColor=white" alt="Become a Sponsor" /></a>
+
+</td>
+</tr>
+</table>
+
+</div>
+
+---
+
 ## Collection
 
 Start here if you want one file and no particular accent:

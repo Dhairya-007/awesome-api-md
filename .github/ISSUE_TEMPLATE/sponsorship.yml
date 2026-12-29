@@ -1,0 +1,50 @@
+name: Sponsorship inquiry
+description: Put your developer tool in front of the people who use these repositories
+title: "Sponsorship: "
+labels: [sponsorship]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest. Placements are labelled "Sponsored" and never change what a rule says.
+        See the [sponsorship page](https://dhairya-007.github.io/awesome-api-md/sponsors/) for what each repository offers.
+        **This issue is public**, so leave out anything confidential.
+  - type: input
+    id: product
+    attributes:
+      label: Product or company
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      placeholder: https://
+    validations:
+      required: true
+  - type: checkboxes
+    id: repos
+    attributes:
+      label: Repositories
+      options:
+        - label: awesome-api-md
+        - label: OpenSAST
+        - label: lattice
+        - label: datagrid-core
+  - type: dropdown
+    id: budget
+    attributes:
+      label: Monthly budget
+      options:
+        - Under $100 / month
+        - $100 – $300 / month
+        - $300 – $1,000 / month
+        - $1,000+ / month
+        - Not sure yet
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Who is your product for, and how would you like to reach them?
